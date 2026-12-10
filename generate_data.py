@@ -14,7 +14,8 @@ row; the page zips them back into objects. A team's current season is its own sm
 daily run rewrites ~360 small files rather than every team's whole history.
 
 Snapshots: every game day of the current season. Past seasons keep one a week (the last game day of
-each week, Sunday), Selection Sunday, and the final. Team rows: every game day the team played, plus
+each week, Sunday), the end of the regular season (Selection Sunday), and the end of the playoffs (the
+NCAA final). Team rows: every game day the team played, plus
 Selection Sunday ("eor") and the season's last day ("final")."""
 import datetime as dt
 import json
@@ -37,8 +38,10 @@ def dump(path, obj):
         json.dump(obj, f, separators=(',', ':'))
 
 
-def team_games(d, names):
-    """One row per D1 team per game: running record and the last-game line."""
+def team_games(d, names, sel):
+    """One row per D1 team per game: running record and the last-game line. The record also splits
+    like the fleet's (SALAAM, DUNCAN): regular_record through the end of the regular season
+    (Selection Sunday), playoff_record = the postseason after it (NCAA tournament, NIT and others)."""
     rows = []
     for me, op, mp, opp, loc in (('home', 'away', 'home_pts', 'away_pts', 'vs.'), ('away', 'home', 'away_pts', 'home_pts', '@')):
         x = d[d[me] != NON_D1][['season', 'date', me, op, f'{op}_name', mp, opp, 'neutral']].copy()
@@ -51,6 +54,13 @@ def team_games(d, names):
     g['W'] = g.groupby(['season', 'team']).w.cumsum()
     g['L'] = g.groupby(['season', 'team']).cumcount() + 1 - g.W
     g['record'] = g.W.astype(str) + '-' + g.L.astype(str)
+    post = [sel.get(int(y)) is not None and str(dd.date()) > sel[int(y)] for y, dd in zip(g.season, g.date)]
+    g['pw'] = g.w.where(post, 0)
+    g['pg'] = pd.Series(post, index=g.index).astype(int)
+    g['PW'] = g.groupby(['season', 'team']).pw.cumsum()
+    g['PL'] = g.groupby(['season', 'team']).pg.cumsum() - g.PW
+    g['regular_record'] = (g.W - g.PW).astype(str) + '-' + (g.L - g.PL).astype(str)
+    g['playoff_record'] = g.PW.astype(str) + '-' + g.PL.astype(str)
     g['last_match'] = np.where(g.w == 1, 'W ', 'L ') + g.pf.astype(str) + '-' + g.pa.astype(str) + ' ' + g['loc'] + ' ' + g.opp_name
     g['date'] = g.date.dt.date.astype(str)
     # a team can play twice in a day only through data noise; keep its last line
@@ -79,14 +89,85 @@ def key_dates(d, cur):
             for dd in days:
                 weeks[dd + dt.timedelta(days=(6 - dd.weekday()))] = dd   # week ending Sunday -> its last game day
             snaps = sorted(set(weeks.values()) | {s for s in (sel, final) if s})
-        labels = {}
+        labels = {}   # SALAAM's form: the event, then the fleet label (the NCAA tournament is the playoffs)
         if sel:
-            labels[sel] = 'Selection Sunday'
-        if final:
-            labels[final] = 'Final'
+            labels[sel] = 'Selection Sunday · End of regular season' if len(ncaa) else 'End of regular season'
+        if final and len(ncaa):
+            labels[final] = 'National Championship · End of playoffs'
         out[season] = dict(snaps=[s.isoformat() for s in snaps], labels={k.isoformat(): v for k, v in labels.items()},
                            sel=sel.isoformat() if sel else None, final=final.isoformat() if final else None)
     return out
+
+
+def tourney_games(x):
+    """One conference-season's conference games -> the index of its conference tournament: the
+    longest run of game days at the end of the season that forms a single-elimination bracket
+    (every loser is out, games = teams - 1, one team left unbeaten, at least 3 games, so a
+    season's last game day alone never counts). Empty if there is none."""
+    dates = sorted(x.date.unique(), reverse=True)
+    found = []
+    for k in range(1, len(dates) + 1):
+        blk = x[x.date >= dates[k - 1]].sort_values('date')
+        out = set()
+        for r in blk.itertuples():
+            if r.home in out or r.away in out:
+                return found
+            out.add(r.away if r.home_pts > r.away_pts else r.home)
+        if len(blk) >= 3 and len(blk) == len(set(blk.home) | set(blk.away)) - 1 and len((set(blk.home) | set(blk.away)) - out) == 1:
+            found = list(blk.index)
+    return found
+
+
+def honors(d, teams, cur):
+    """Season honors, the way SALAAM's are: NCAA tournament status and the conference title.
+
+    ncaa: {season: {"champ", "ru", "apps"}}: champion and runner-up once the final is played
+    (63+ tournament games and a last day with one game); apps = every team that played in it.
+    conf_champs: {(season, team)}: the official regular-season title, the best conference record
+    (win pct) in conference games, shared on ties. The current season crowns a conference only
+    once its regular season is over: its tournament has started, or the NCAA tournament has.
+    Older seasons don't tag conference-tournament games, so the bracket at the end of each
+    conference's season is found by its shape (see tourney_games) and left out of the record."""
+    ncaa = {}
+    for season, x in d[d.type == 'NCAA'].groupby('season'):
+        apps = (set(x.home) | set(x.away)) - {NON_D1}
+        out = {'champ': None, 'ru': None, 'apps': apps}
+        last = x[x.date == x.date.max()]
+        if len(x) >= 63 and len(last) == 1:
+            g = last.iloc[0]
+            win = g.home_pts > g.away_pts
+            out['champ'], out['ru'] = (g.home, g.away) if win else (g.away, g.home)
+        ncaa[int(season)] = out
+    t1 = teams[teams.d1 & teams.conf_abbr.notna() & (teams.conf_abbr != 'Ind') & (teams.conf_abbr != '')]
+    conf = dict(zip(zip(t1.season, t1.slug), t1.conf_abbr))
+    ch = d[(d.home != NON_D1) & (d.away != NON_D1) & d.type.isin(['REG', 'CTOURN'])].copy()
+    ch['hc'] = [conf.get(k) for k in zip(ch.season, ch.home)]
+    ch['ac'] = [conf.get(k) for k in zip(ch.season, ch.away)]
+    ch = ch[ch.hc.notna() & (ch.hc == ch.ac)]
+    # after Selection Sunday, two teams from one conference meet only in the NIT and other
+    # postseason events, which older seasons tag as regular games
+    first = d[d.type == 'NCAA'].groupby('season').date.min()
+    sel = {s: f - pd.Timedelta(days=(f.weekday() + 1) % 7 or 7) for s, f in first.items()}
+    sel[2020] = pd.Timestamp('2020-03-15')   # no tournament: the season stopped March 12
+    ch = ch[[dd <= sel.get(s, dd) for s, dd in zip(ch.season, ch.date)]]
+    ncaa_on = set(d.season[d.type == 'NCAA'])
+    conf_champs = set()
+    for (season, c), x in ch.groupby(['season', 'hc']):
+        tagged = set(x.index[x.type == 'CTOURN'])
+        if season == cur and not tagged and season not in ncaa_on:
+            continue   # regular season still going (ESPN tags this season's tournament games)
+        tourney = tagged | set(tourney_games(x))
+        rs = x.drop(index=list(tourney))
+        rec = {}
+        for r in rs.itertuples():
+            hw = r.home_pts > r.away_pts
+            for t, w in ((r.home, hw), (r.away, not hw)):
+                a = rec.setdefault(t, [0, 0]); a[0] += w; a[1] += 1
+        if not rec:
+            continue
+        best = max(w / n for w, n in rec.values())
+        conf_champs |= {(int(season), t) for t, (w, n) in rec.items() if w / n == best}
+    return ncaa, conf_champs
 
 
 def main():
@@ -104,17 +185,27 @@ def main():
     for c, k in (('rating', 'rank'), ('rating_o', 'rank_o'), ('rating_d', 'rank_d')):
         r[k] = r.groupby('date')[c].rank(ascending=False, method='min').astype(int)
     r['conf_rank'] = r.groupby(['date', 'conference']).rating.rank(ascending=False, method='min').astype(int)
-    g = team_games(d, names)
     kd = key_dates(d, cur)
+    g = team_games(d, names, {s: k['sel'] for s, k in kd.items() if k['sel']})
+    ncaa, conf_champs = honors(d, teams, cur)
+
+    def ncaa_status(season, team):
+        n = ncaa.get(int(season))
+        return 2 if n and team == n['champ'] else 1 if n and team == n['ru'] else 0
+    r['conference_champ'] = [(int(s), t) in conf_champs for s, t in zip(r.season, r.team)]
+    r['ncaa_status'] = [ncaa_status(s, t) for s, t in zip(r.season, r.team)]
+    r['ncaa_appearance'] = [int(t in ncaa.get(int(s), {}).get('apps', ())) for s, t in zip(r.season, r.team)]
 
     # attach record + last game as of each rating date (the team's latest game on or before it)
     r = r.sort_values('date')
-    g2 = g[['season', 'team', 'date', 'record', 'last_match']].rename(columns={'date': 'last_match_date'}).sort_values('last_match_date')
+    g2 = g[['season', 'team', 'date', 'record', 'regular_record', 'playoff_record', 'last_match']].rename(columns={'date': 'last_match_date'}).sort_values('last_match_date')
     r['_d'] = pd.to_datetime(r.date)
     g2['_d'] = pd.to_datetime(g2.last_match_date)
     r = pd.merge_asof(r, g2.drop(columns='season'), on='_d', by='team', direction='backward')
-    r.loc[r.last_match_date.notna() & (r.last_match_date < (r.season - 1).astype(str) + '-07-01'), ['record', 'last_match', 'last_match_date']] = None
-    r['record'] = r.record.fillna('0-0')
+    r.loc[r.last_match_date.notna() & (r.last_match_date < (r.season - 1).astype(str) + '-07-01'),
+          ['record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date']] = None
+    for c in ('record', 'regular_record', 'playoff_record'):
+        r[c] = r[c].fillna('0-0')
     r = r.drop(columns='_d')
 
     if os.path.exists(f'{OUT}/seasons'):
@@ -122,7 +213,7 @@ def main():
     if os.path.exists(f'{OUT}/teams'):
         shutil.rmtree(f'{OUT}/teams')
     cols = ['rank', 'conf_rank', 'team', 'display_name', 'conference', 'rating', 'rating_o', 'rating_d', 'rank_o', 'rank_d',
-            'record', 'last_match', 'last_match_date']
+            'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance']
     by_date = dict(tuple(r.groupby('date')))
     latest = None
     for season in sorted(kd):
@@ -163,7 +254,7 @@ def main():
     tr['eor'] = [flag_dates.get(ds) in ('eor', 'both') for ds in tr.date]
     tr['final'] = [flag_dates.get(ds) in ('final', 'both') for ds in tr.date]
     tcols = ['date', 'rating', 'rating_o', 'rating_d', 'rank', 'rank_o', 'rank_d', 'conf_rank',
-             'record', 'last_match', 'last_match_date', 'eor', 'final']
+             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'eor', 'final', 'conference_champ', 'ncaa_status', 'ncaa_appearance']
     for c in ('rating', 'rating_o', 'rating_d'):
         tr[c] = tr[c].round(2)
     index = []
