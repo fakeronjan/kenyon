@@ -118,6 +118,40 @@ def tourney_games(x):
     return found
 
 
+ROUNDS = {1: 'R64', 2: 'R32', 3: 'S16', 4: 'E8', 5: 'F4', 6: 'RU', 7: 'CH'}
+# 2021 men: VCU's first-round game with Oregon was ruled a no-contest (COVID), so Oregon reached
+# the Round of 32 without a game and VCU went out in the Round of 64 without one
+NO_CONTEST = {('men', 2021): {'oregon': 1, 'virginia-commonwealth': 0}}
+
+
+def tournament_rounds(d):
+    """{(season, team): [(date, round code)]}: how far each team has gone in the NCAA tournament
+    after each of its tournament games. Codes: FF = lost in the First Four, R64 ... E8 = reached
+    that round (still alive, or lost there), F4 = reached the Final Four (a finalist stays F4 until
+    the title game), RU = runner-up, CH = champion. First Four games are the ones before the
+    main bracket's first day (the first day with 8+ games)."""
+    out = {}
+    for season, x in d[d.type == 'NCAA'].sort_values('date').groupby('season'):
+        main_start = x.groupby('date').size().pipe(lambda c: c[c >= 8].index.min())
+        nc = NO_CONTEST.get((config.G, int(season)), {})
+        teams = (set(x.home) | set(x.away) | set(nc)) - {NON_D1}
+        for t in teams:
+            main = nc.get(t, 0)
+            seq = [] if t not in nc else [(str(main_start.date()), 'R32' if nc[t] else 'R64')]
+            for g in x[(x.home == t) | (x.away == t)].itertuples():
+                won = (g.home_pts > g.away_pts) == (g.home == t)
+                if g.date < main_start:
+                    code = 'R64' if won else 'FF'
+                else:
+                    main += 1
+                    code = ROUNDS[min(main + won, 7)]
+                    if code == 'RU' and won:
+                        code = 'F4'   # through the semifinal: a Final Four team until the title game
+                seq.append((str(g.date.date()), code))
+            out[(int(season), t)] = seq
+    return out
+
+
 def honors(d, teams, cur):
     """Season honors, the way SALAAM's are: NCAA tournament status and the conference title.
 
@@ -277,7 +311,17 @@ def main():
         return 2 if n and team == n['champ'] else 1 if n and team == n['ru'] else 0
     r['conference_champ'] = [(int(s), t) in conf_champs for s, t in zip(r.season, r.team)]
     r['ncaa_status'] = [ncaa_status(s, t) for s, t in zip(r.season, r.team)]
-    r['ncaa_appearance'] = [int(t in ncaa.get(int(s), {}).get('apps', ())) for s, t in zip(r.season, r.team)]
+    r['ncaa_appearance'] = [int(t in ncaa.get(int(s), {}).get('apps', ()) or t in NO_CONTEST.get((config.G, int(s)), {}))
+                            for s, t in zip(r.season, r.team)]
+    rounds = tournament_rounds(d)
+
+    def round_as_of(season, team, ds):
+        code = ''
+        for gd, c in rounds.get((int(season), team), ()):
+            if gd <= ds:
+                code = c
+        return code
+    r['ncaa_round'] = [round_as_of(s, t, ds) for s, t, ds in zip(r.season, r.team, r.date)]
 
     # attach record + last game as of each rating date (the team's latest game on or before it)
     r = r.sort_values('date')
@@ -296,7 +340,7 @@ def main():
     if os.path.exists(f'{OUT}/teams'):
         shutil.rmtree(f'{OUT}/teams')
     cols = ['rank', 'conf_rank', 'team', 'display_name', 'conference', 'rating', 'rating_o', 'rating_d', 'rank_o', 'rank_d',
-            'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance']
+            'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round']
     by_date = dict(tuple(r.groupby('date')))
     latest = None
     for season in sorted(kd):
@@ -337,7 +381,7 @@ def main():
     tr['eor'] = [flag_dates.get(ds) in ('eor', 'both') for ds in tr.date]
     tr['final'] = [flag_dates.get(ds) in ('final', 'both') for ds in tr.date]
     tcols = ['date', 'rating', 'rating_o', 'rating_d', 'rank', 'rank_o', 'rank_d', 'conf_rank',
-             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'eor', 'final', 'conference_champ', 'ncaa_status', 'ncaa_appearance']
+             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'eor', 'final', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round']
     for c in ('rating', 'rating_o', 'rating_d'):
         tr[c] = tr[c].round(2)
     index = []
