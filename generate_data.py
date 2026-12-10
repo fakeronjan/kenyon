@@ -158,6 +158,17 @@ def honors(d, teams, cur):
             continue   # regular season still going (ESPN tags this season's tournament games)
         tourney = tagged | set(tourney_games(x))
         rs = x.drop(index=list(tourney))
+        # two conference teams can also meet in a holiday tournament: a pair that met more often
+        # than the conference's usual schedule loses its extra neutral-site games
+        pair = [tuple(sorted(p)) for p in zip(rs.home, rs.away)]
+        counts = pd.Series(pair).value_counts()
+        if len(counts):
+            usual = counts.mode().max()
+            extra = []
+            for pr, n in counts[counts > usual].items():
+                ix = [i for i, q in zip(rs.index, pair) if q == pr]
+                extra += [i for i in ix if rs.at[i, 'neutral']][:n - usual]
+            rs = rs.drop(index=extra)
         rec = {}
         for r in rs.itertuples():
             hw = r.home_pts > r.away_pts
@@ -170,12 +181,84 @@ def honors(d, teams, cur):
     return ncaa, conf_champs
 
 
+# one name per conference across a rename (SALAAM keeps one key per conference too): the AAC
+# became the "American Conference" in 2025, and Sports Reference / ESPN switch names with it
+CONF_RENAMES = {'American': 'AAC'}
+
+# ── Era-aware team names (SALAAM's NCAA_TEAM_DISPLAY_HISTORY, for basketball) ─────────────
+# The sources' per-season names are mostly one name backfilled onto every season, plus ESPN
+# spelling changes ("Redhawks" / "RedHawks", "UMass" / "Massachusetts"). So every season starts
+# from the school's current name, and real renames are hand-curated here: slug -> list of
+# (first season, last season, school, mascot); seasons are the year of the NCAA tournament
+# (2005 = 2004-05). Mascot None keeps the current one. 'both' entries are school-wide renames;
+# the rest are men's names only (the women's nickname histories aren't researched). Not
+# guaranteed exhaustive.
+ERA_NAMES = {
+    'both': {
+        'louisiana-lafayette': [(1900, 1999, 'Southwestern Louisiana', None)],
+        'troy': [(1900, 2005, 'Troy State', None)],
+        'north-texas': [(1900, 1988, 'North Texas State', None)],
+        'missouri-state': [(1900, 2005, 'Southwest Missouri State', None)],
+        'texas-state': [(1900, 2003, 'Southwest Texas State', None)],
+        'iupui': [(1900, 2024, 'IUPUI', None)],
+        'george-washington': [(1900, 2023, 'George Washington', 'Colonials')],
+        'long-island-university': [(1900, 2019, 'LIU Brooklyn', 'Blackbirds')],
+        'missouri-kansas-city': [(1900, 2019, 'UMKC', 'Kangaroos')],
+        'north-dakota': [(1900, 2012, 'North Dakota', 'Fighting Sioux'), (2013, 2015, 'North Dakota', '')],
+        'dixie-state': [(1900, 2022, 'Dixie State', None)],
+        'new-orleans': [(1900, 2026, 'New Orleans', None)],
+        'saint-francis-pa': [(1900, 2025, 'Saint Francis', 'Red Flash')],
+        'texas-am-commerce': [(1900, 2024, 'Texas A&M-Commerce', None)],
+        'albany-ny': [(1900, 2022, 'Albany', None)],
+        'memphis': [(1900, 1994, 'Memphis State', None)],
+        'central-florida': [(1900, 2007, 'UCF', 'Golden Knights')],
+        'florida-international': [(1900, 2011, 'Florida International', 'Golden Panthers')],
+    },
+    'men': {
+        'syracuse': [(1900, 2004, 'Syracuse', 'Orangemen')],
+        'miami-oh': [(1900, 1997, 'Miami (OH)', 'Redskins')],
+        'eastern-michigan': [(1900, 1991, 'Eastern Michigan', 'Hurons')],
+        'louisiana-monroe': [(1900, 1999, 'Northeast Louisiana', 'Indians'), (2000, 2007, 'Louisiana-Monroe', 'Indians')],
+        'arkansas-state': [(1900, 2008, 'Arkansas State', 'Indians')],
+        'st-johns-ny': [(1900, 1994, "St. John's", 'Redmen')],
+        'marquette': [(1900, 1994, 'Marquette', 'Warriors')],
+        'southeast-missouri-state': [(1900, 2005, 'Southeast Missouri State', 'Indians')],
+        'texas-pan-american': [(1900, 2015, 'Texas-Pan American', 'Broncs')],
+    },
+}
+# Former Division I programs the sources name without a mascot ("School Mascot" like every other team)
+FULL_NAMES = {
+    'alliant-international': 'U.S. International Gulls', 'armstrong': 'Armstrong State Pirates',
+    'augusta-state': 'Augusta State Jaguars', 'brooklyn': 'Brooklyn Kingsmen', 'hardin-simmons': 'Hardin-Simmons Cowboys',
+    'northeastern-illinois': 'Northeastern Illinois Golden Eagles', 'oklahoma-city': 'Oklahoma City Chiefs',
+    'utica': 'Utica Pioneers', 'west-texas-am': 'West Texas State Buffaloes', 'winston-salem': 'Winston-Salem State Rams',
+}
+
+
+def era_names(t1):
+    """{(season, slug): display name}: the current name, or the curated era name."""
+    last = t1.sort_values('season').groupby('slug').last()
+    eras = {**ERA_NAMES['both'], **(ERA_NAMES['men'] if config.G == 'men' else {})}
+    out = {}
+    for s, slug in zip(t1.season, t1.slug):
+        cur = FULL_NAMES.get(slug, last.loc[slug].display_name)
+        school = last.loc[slug].school
+        mascot = cur[len(school):].strip() if cur.startswith(school) else cur.split(' ', 1)[-1]
+        name = cur
+        for a, b, sch, m in eras.get(slug, []):
+            if a <= s <= b:
+                name = (sch + ' ' + (mascot if m is None else m)).strip()
+        out[(int(s), slug)] = name
+    return out
+
+
 def main():
     teams = load_teams()
+    teams['conf_abbr'] = teams.conf_abbr.replace(CONF_RENAMES)
     d, _ = load_games(teams)
     cur = int(d.season.max())
     t1 = teams[teams.d1]
-    names = dict(zip(zip(t1.season, t1.slug), t1.display_name))
+    names = era_names(t1)
     confs = dict(zip(zip(t1.season, t1.slug), t1.conf_abbr))
     r = pd.read_csv('ratings.csv.gz')
     first = int(d.season.min())   # the first season starts cold: its ratings show from January on
@@ -271,11 +354,12 @@ def main():
                 flagged = pd.concat([flagged, y.tail(1)]).drop_duplicates('date')
             summary[str(s)] = {**meta, 'rows': json.loads(flagged[tcols].to_json(orient='values'))}
         info = latest_t.loc[slug]
-        hist_names = sorted({n for n in t1[t1.slug == slug].display_name if n != info.display_name})
+        cur_name = names[(int(info.season), slug)]
+        hist_names = sorted({n for (y, t), n in names.items() if t == slug and n != cur_name})
         all_confs = list(dict.fromkeys(t1[t1.slug == slug].sort_values('season', ascending=False).conf_abbr))
-        dump(f'{OUT}/teams/{slug}.json', {'team': slug, 'display_name': info.display_name, 'conference': info.conf_abbr,
+        dump(f'{OUT}/teams/{slug}.json', {'team': slug, 'display_name': cur_name, 'conference': info.conf_abbr,
                                           'cols': tcols, 'seasons': summary})
-        index.append({'name': slug, 'slug': slug, 'display_name': info.display_name, 'conference': info.conf_abbr,
+        index.append({'name': slug, 'slug': slug, 'display_name': cur_name, 'conference': info.conf_abbr,
                       'all_conferences': all_confs, 'historical_names': hist_names, 'active': int(info.season) == cur})
     index.sort(key=lambda t: t['display_name'])
     dump(f'{OUT}/teams_index.json', index)
