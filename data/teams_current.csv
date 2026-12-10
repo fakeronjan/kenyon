@@ -19,8 +19,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,alabama-birmingham,UAB,american,American,UAB Blazers,5,True,American
 2027,east-carolina,East Carolina,american,American,East Carolina Pirates,151,True,American
 2027,tulane,Tulane,american,American,Tulane Green Wave,2655,True,American
-2027,texas-san-antonio,UTSA,american,American,UTSA Roadrunners,2636,True,American
 2027,temple,Temple,american,American,Temple Owls,218,True,American
+2027,texas-san-antonio,UTSA,american,American,UTSA Roadrunners,2636,True,American
 2027,rhode-island,Rhode Island,a-10,A-10,Rhode Island Rams,227,True,Atlantic 10 Conference
 2027,st-bonaventure,St. Bonaventure,a-10,A-10,St. Bonaventure Bonnies,179,True,Atlantic 10 Conference
 2027,fordham,Fordham,a-10,A-10,Fordham Rams,2230,True,Atlantic 10 Conference
@@ -340,9 +340,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,south-alabama,South Alabama,sun-belt,Sun Belt,South Alabama Jaguars,6,True,Sun Belt Conference
 2027,marshall,Marshall,sun-belt,Sun Belt,Marshall Thundering Herd,276,True,Sun Belt Conference
 2027,southern-mississippi,Southern Miss,sun-belt,Sun Belt,Southern Miss Golden Eagles,2572,True,Sun Belt Conference
+2027,georgia-southern,Georgia Southern,sun-belt,Sun Belt,Georgia Southern Eagles,290,True,Sun Belt Conference
 2027,coastal-carolina,Coastal Carolina,sun-belt,Sun Belt,Coastal Carolina Chanticleers,324,True,Sun Belt Conference
 2027,troy,Troy,sun-belt,Sun Belt,Troy Trojans,2653,True,Sun Belt Conference
-2027,georgia-southern,Georgia Southern,sun-belt,Sun Belt,Georgia Southern Eagles,290,True,Sun Belt Conference
 2027,louisiana-lafayette,Louisiana,sun-belt,Sun Belt,Louisiana Ragin' Cajuns,309,True,Sun Belt Conference
 2027,georgia-state,Georgia State,sun-belt,Sun Belt,Georgia State Panthers,2247,True,Sun Belt Conference
 2027,texas-arlington,UT Arlington,uac,UAC,UT Arlington Mavericks,250,True,United Athletic Conference
