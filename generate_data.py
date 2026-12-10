@@ -364,6 +364,80 @@ def era_names(t1):
     return out
 
 
+TEAM_FIELDS = ['team', 'display_name', 'conference', 'conference_champ', 'rating', 'rating_o', 'rating_d', 'rank', 'rank_o',
+               'rank_d', 'conf_rank', 'record', 'regular_record', 'playoff_record']
+
+
+def champions_and_goat(r, d, kd, ncaa):
+    """champions.json and goat_*.json, SALAAM's shapes.
+
+    champions.json {"NCAA": [{season, final_score, champion, runner_up, final_four: [team, team]}]}, newest
+    first; teams as of the final (end of playoffs), title_count / runner_up_count through that season.
+    goat_ps(_o, _d).json: every champion at the end of the playoffs, by rating (offense, defense).
+    goat_rs(_o, _d).json: the top 50 team-seasons at the end of the regular season (Selection Sunday).
+    GOAT rows carry `finish`, the team's Tournament result that season."""
+    by_date = {k: v.set_index('team') for k, v in r.groupby('date')}
+
+    def team(row, slug):
+        out = {k: row[k] for k in TEAM_FIELDS if k != 'team'}
+        out['team'] = slug
+        for k in ('rating', 'rating_o', 'rating_d'):
+            out[k] = round(float(out[k]), 3)
+        for k in ('rank', 'rank_o', 'rank_d', 'conf_rank'):
+            out[k] = int(out[k])
+        out['conference_champ'] = bool(out['conference_champ'])
+        return out
+
+    entries, titles, runners = [], {}, {}
+    cur = max(kd)
+    for season in sorted(kd):
+        n, k = ncaa.get(season, {}), kd[season]
+        if season < cur and not n.get('champ'):
+            entries.append({'season': int(season), 'no_series': True, 'champion': None, 'runner_up': None, 'final_four': []})
+            continue   # 2020: no tournament (SAKIC's 2004-05 shape)
+        if not n.get('champ') or not k.get('final') or k['final'] not in by_date:
+            continue
+        snap = by_date[k['final']]
+        titles[n['champ']] = titles.get(n['champ'], 0) + 1
+        runners[n['ru']] = runners.get(n['ru'], 0) + 1
+        g = d[(d.season == season) & (d.type == 'NCAA')].sort_values('date').iloc[-1]
+        hi, lo = sorted((int(g.home_pts), int(g.away_pts)), reverse=True)
+        champ = team(snap.loc[n['champ']], n['champ']); champ['title_count'] = titles[n['champ']]
+        ru = team(snap.loc[n['ru']], n['ru']); ru['runner_up_count'] = runners[n['ru']]
+        f4 = snap[snap.ncaa_round == 'F4']
+        entries.append({'season': int(season), 'final_score': f'{hi}-{lo}', 'champion': champ, 'runner_up': ru,
+                        'final_four': [{'team': t, 'display_name': f4.loc[t, 'display_name'], 'conference': f4.loc[t, 'conference']}
+                                       for t in f4.sort_values('rating', ascending=False).index]})
+    dump(f'{OUT}/champions.json', {'NCAA': entries[::-1]})
+
+    def goat(rows, field, n=None):
+        rows = sorted(rows, key=lambda x: -x[field])[:n] if n else sorted(rows, key=lambda x: -x[field])
+        return [{**x, 'rank': i + 1} for i, x in enumerate(rows)]   # the all-time rank, not the season's
+    finals = {s: by_date[k['final']] for s, k in kd.items() if k.get('final') in by_date}
+
+    def season_rows(date_of, only=None):
+        out = []
+        for s, k in kd.items():
+            ds = date_of(k)
+            if not ds or ds not in by_date or (s == max(kd) and not k.get('final')):
+                continue
+            snap = by_date[ds]
+            for slug, row in snap.iterrows():
+                if only and slug != only.get(s):
+                    continue
+                x = team(row, slug)
+                x['season'] = int(s)
+                x['finish'] = finals[s].loc[slug, 'ncaa_round'] if s in finals and slug in finals[s].index else ''
+                out.append(x)
+        return out
+    champs = {s: n['champ'] for s, n in ncaa.items() if n['champ']}
+    ps = season_rows(lambda k: k.get('final'), champs)
+    rs = season_rows(lambda k: k.get('sel'))
+    for suffix, field in (('', 'rating'), ('_o', 'rating_o'), ('_d', 'rating_d')):
+        dump(f'{OUT}/goat_ps{suffix}.json', goat(ps, field))
+        dump(f'{OUT}/goat_rs{suffix}.json', goat(rs, field, 50))
+
+
 def main():
     teams = load_teams()
     teams['conf_abbr'] = teams.conf_abbr.replace(CONF_RENAMES)
@@ -486,6 +560,7 @@ def main():
                       'all_conferences': all_confs, 'historical_names': hist_names, 'active': int(info.season) == cur})
     index.sort(key=lambda t: t['display_name'])
     dump(f'{OUT}/teams_index.json', index)
+    champions_and_goat(r, d, kd, ncaa)
     print(f'{config.MODEL}: {len(seasons)} seasons, {sum(len(k["snaps"]) for k in kd.values())} snapshots, {len(index)} teams')
 
 
