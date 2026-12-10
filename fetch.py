@@ -1,0 +1,150 @@
+"""Current-season games and teams from ESPN's public scoreboard and standings.
+
+  data/games_current.csv   every final game of the current season involving a D1 team
+  data/teams_current.csv   this season's D1 teams: slug, conference, display name, ESPN id
+
+Teams use Sports Reference slugs (the identity of every past season). An ESPN id seen in an
+earlier season keeps that season's slug; a school new to D1 gets a slug from its name, and the
+run prints it so it can be checked. Earlier days are kept from the last run; the last few days
+are fetched again each run so late finals and score fixes land."""
+import datetime as dt
+import os
+import re
+import sys
+import time
+import unicodedata
+
+import pandas as pd
+import requests
+
+from config import ESPN
+
+API = 'https://site.api.espn.com/apis'
+REFETCH_DAYS = 4
+# ESPN conference abbreviation -> Sports Reference's, so every season reads the same
+CONF = {'aeast': 'AmEast', 'American': 'American', 'atl10': 'A-10', 'acc': 'ACC', 'ASUN': 'A-Sun', 'big12': 'Big 12',
+        'bige': 'Big East', 'bsky': 'Big Sky', 'bsou': 'Big South', 'big10': 'Big Ten', 'bigw': 'Big West', 'col': 'CAA',
+        'usa': 'CUSA', 'hor': 'Horizon', 'ivy': 'Ivy', 'Metro': 'MAAC', 'midam': 'MAC', 'meac': 'MEAC', 'mvc': 'MVC',
+        'mwest': 'MWC', 'neast': 'NEC', 'ovc': 'OVC', 'pac12': 'Pac-12', 'pat': 'Patriot', 'sec': 'SEC', 'south': 'Southern',
+        'land': 'Southland', 'swac': 'SWAC', 'summ': 'Summit', 'belt': 'Sun Belt', 'UAC': 'UAC', 'wcc': 'WCC', 'wac': 'WAC'}
+
+
+def get(url, **params):
+    for i in range(4):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            if r.status_code == 200:
+                return r.json()
+        except requests.RequestException:
+            pass
+        time.sleep(5 * (i + 1))
+    sys.exit(f'ESPN request failed: {url} {params}')
+
+
+def slugify(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    s = s.replace('&', ' ').replace("'", '').replace('.', '')
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+
+def current_season(today):
+    return today.year + 1 if today.month >= 7 else today.year
+
+
+def teams(season, hist):
+    """D1 teams this season from ESPN's standings (every conference's members)."""
+    known = (hist.dropna(subset=['espn_id']).sort_values('season')
+             .assign(espn_id=lambda x: x.espn_id.astype(int)).groupby('espn_id').slug.last().to_dict())
+    conf_names = hist.drop_duplicates('conf_abbr', keep='last').set_index('conf_abbr').conf_name.to_dict()
+    d = get(f'{API}/v2/sports/basketball/{ESPN}/standings', group=50, season=season)
+    rows = []
+    for c in d.get('children', []):
+        abbr = CONF.get(c.get('abbreviation'))
+        if abbr is None:
+            print('NEW CONFERENCE (add to CONF):', c.get('abbreviation'), c.get('name'))
+            abbr = c.get('shortName') or c.get('name')
+        for e in c['standings']['entries']:
+            t = e['team']
+            tid = int(t['id'])
+            slug = known.get(tid)
+            if slug is None:
+                slug = slugify(t['location'])
+                print('NEW D1 SCHOOL (check slug):', tid, t['displayName'], '->', slug)
+            rows.append(dict(season=season, slug=slug, school=t['location'], conf=slugify(abbr), conf_abbr=abbr,
+                             display_name=t['displayName'], espn_id=tid, d1=True,
+                             conf_name=conf_names.get(abbr, c.get('name'))))
+    out = pd.DataFrame(rows)
+    dup = out[out.slug.duplicated(keep=False)]
+    if len(dup):
+        sys.exit(f'two ESPN teams share a slug: {dup[["espn_id", "display_name", "slug"]].values.tolist()}')
+    return out
+
+
+def day_games(day, season, ids):
+    d = get(f'{API}/site/v2/sports/basketball/{ESPN}/scoreboard', dates=day.strftime('%Y%m%d'), groups=50, limit=500)
+    rows = []
+    for e in d.get('events', []):
+        c = e['competitions'][0]
+        if not c['status']['type'].get('completed') or e['season']['year'] != season:
+            continue
+        side = {t['homeAway']: t for t in c['competitors']}
+        h, a = side.get('home'), side.get('away')
+        if not h or not a or h.get('score') in (None, '') or a.get('score') in (None, ''):
+            continue
+        hs, as_ = int(float(h['score'])), int(float(a['score']))
+        if hs == as_:   # forfeits and cancelled games come through as 0-0
+            continue
+        hid, aid = int(h['team']['id']), int(a['team']['id'])
+        if hid not in ids and aid not in ids:
+            continue
+        note = ' '.join(n.get('headline', '') for n in c.get('notes', []))
+        typ = 'REG'
+        if 'NCAA' in note and ('Championship' in note or 'Tournament' in note or 'First Four' in note):
+            typ = 'NCAA'
+        elif 'NIT' in note:
+            typ = 'NIT'
+        elif e['season']['type'] == 3:
+            typ = 'POST'
+        elif 'Tournament' in note and c.get('conferenceCompetition'):
+            typ = 'CTOURN'
+        per = c['status'].get('period') or 2
+        rows.append(dict(season=season, date=day.isoformat(),
+                         home=ids.get(hid), away=ids.get(aid),
+                         home_name=h['team'].get('displayName') or h['team'].get('location'),
+                         away_name=a['team'].get('displayName') or a['team'].get('location'),
+                         neutral=bool(c.get('neutralSite')), home_pts=hs, away_pts=as_,
+                         ot=(f'{per - 2}OT' if per > 3 else 'OT') if per > 2 else '',
+                         type=typ, source='espn', espn_id=int(e['id'])))
+    return rows
+
+
+def main():
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date()   # US Eastern (standard time)
+    season = current_season(today)
+    hist = pd.read_csv('data/teams_hist.csv')
+    t = teams(season, hist)
+    t.to_csv('data/teams_current.csv', index=False)
+    ids = dict(zip(t.espn_id, t.slug))
+    path = 'data/games_current.csv'
+    old = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
+    if len(old) and (old.season != season).any():
+        old = pd.DataFrame()   # a new season: start over
+    start = dt.date(season - 1, 11, 1)
+    if len(old):
+        start = max(start, dt.date.fromisoformat(old.date.max()) - dt.timedelta(days=REFETCH_DAYS))
+        old = old[old.date < start.isoformat()]
+    rows, day = [], start
+    while day <= today:
+        rows += day_games(day, season, ids)
+        day += dt.timedelta(days=1)
+    new = pd.DataFrame(rows)
+    g = pd.concat([old, new], ignore_index=True)
+    if len(g):
+        g = g.drop_duplicates('espn_id', keep='last').sort_values(['date', 'espn_id'])
+    g.to_csv(path, index=False)
+    print(f'season {season}: {len(t)} D1 teams, {len(g)} games through {g.date.max() if len(g) else "-"}'
+          f' ({len(new)} fetched from {start})')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,70 @@
+name: Update KENYON Ratings
+
+on:
+  schedule:
+    - cron: '43 17 * * *'  # backstop; the droplet (/opt/fleet-dispatch) dispatches this on time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch current-season games (ESPN)
+        run: python fetch.py
+
+      # ratings.csv.gz is the engine's scratchpad (every game day since the first season). It lives
+      # here, not in git. ratings.py checks a fingerprint of the engine and past games, so an engine
+      # change or a miss rebuilds everything (~3 min) with no key bump needed.
+      - name: Restore ratings cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ratings.csv.gz
+            ratings.fp
+          key: kenyon-ratings-${{ github.run_id }}
+          restore-keys: kenyon-ratings-
+
+      - name: Run ratings engine
+        run: python ratings.py
+
+      - name: Save ratings cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ratings.csv.gz
+            ratings.fp
+          key: kenyon-ratings-${{ github.run_id }}
+
+      - name: Generate web data
+        run: python generate_data.py
+
+      - name: Commit and push
+        run: |
+          git config user.name  "KENYON Bot"
+          git config user.email "kenyon-bot@users.noreply.github.com"
+          git add -A data/ docs/data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update ratings $(date -u '+%Y-%m-%d')"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              echo "Push attempt $i failed; retrying in 5s..."
+              sleep 5
+            done
+          fi

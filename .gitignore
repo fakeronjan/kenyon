@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.bak
+# engine scratchpad: lives in the Actions cache, rebuilt from scratch on a miss
+ratings.csv.gz
+ratings.fp
