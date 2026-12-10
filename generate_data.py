@@ -152,6 +152,84 @@ def tournament_rounds(d):
     return out
 
 
+def nit_rounds(d, sel):
+    """{(season, team): [(date, code)]} for the NIT (the WNIT on the women's site), like
+    tournament_rounds. The NIT is the bracket among postseason games after Selection Sunday that
+    holds the games tagged NIT (the November "NIT Season Tip-Off" and similar fall before it), or
+    in seasons without tags the biggest such bracket. A game's round is its distance from the
+    final along the winners' path (0 = final, 1 = semifinal, 2 = quarterfinal); earlier rounds
+    count up from the first (R1, R2, ...). Third-place and consolation games have no round.
+    Codes: NIT-CH, NIT-RU, NIT-SF, NIT-QF, NIT-R1 ...: the round reached."""
+    out = {}
+    post = d[(d.type != 'NCAA') & (d.home != NON_D1) & (d.away != NON_D1)]
+    for season, x in post.groupby('season'):
+        if int(season) not in sel:
+            continue
+        x = x[x.date > pd.Timestamp(sel[int(season)])].sort_values('date')
+        if not len(x):
+            continue
+        adj = {}
+        for h, a in zip(x.home, x.away):
+            adj.setdefault(h, set()).add(a); adj.setdefault(a, set()).add(h)
+        comps, seen = [], set()
+        for t in adj:
+            if t in seen:
+                continue
+            c, st = set(), [t]
+            while st:
+                u = st.pop()
+                if u not in c:
+                    c.add(u); st += list(adj[u] - c)
+            seen |= c
+            comps.append(c)
+        tagged = [c for c in comps if (x[x.home.isin(c)].type == 'NIT').any()]
+        comp = max(tagged or comps, key=len)
+        if len(comp) < 8:
+            continue
+        g = x[x.home.isin(comp)]
+        win = {i: (h if hp > ap else a) for i, h, a, hp, ap in zip(g.index, g.home, g.away, g.home_pts, g.away_pts)}
+        lose = {i: (a if w == h else h) for (i, w), h, a in zip(win.items(), g.home, g.away)}
+        losses = {}
+        for i in g.index:
+            losses[lose[i]] = losses.get(lose[i], 0) + 1
+        unbeaten = [t for t in comp if t not in losses]
+        if len(unbeaten) != 1:
+            continue   # not finished (or not a single-elimination bracket)
+        champ = unbeaten[0]
+        games_of = {t: [i for i in g.index if t in (g.at[i, 'home'], g.at[i, 'away'])] for t in comp}
+        final = games_of[champ][-1]
+        depth = {final: 0}
+
+        def dep(i):
+            if i in depth:
+                return depth[i]
+            depth[i] = None
+            nxt = [j for j in games_of[win[i]] if g.at[j, 'date'] > g.at[i, 'date']]
+            if nxt and dep(nxt[0]) is not None:
+                depth[i] = dep(nxt[0]) + 1
+            return depth[i]
+        for i in g.index:
+            dep(i)
+        top = max(v for v in depth.values() if v is not None)
+
+        def label(k):
+            return {0: 'NIT-RU', 1: 'NIT-SF', 2: 'NIT-QF'}.get(k, f'NIT-R{top - k + 1}')
+        for t in comp:
+            seq = []
+            for i in games_of[t]:
+                k = depth[i]
+                if k is None:
+                    continue   # third-place or consolation game
+                if win[i] == t:
+                    code = 'NIT-CH' if k == 0 else label(max(k - 1, 1))
+                else:
+                    code = label(k)
+                seq.append((str(g.at[i, 'date'].date()), code))
+            if seq:
+                out[(int(season), t)] = seq
+    return out
+
+
 def honors(d, teams, cur):
     """Season honors, the way SALAAM's are: NCAA tournament status and the conference title.
 
@@ -314,6 +392,7 @@ def main():
     r['ncaa_appearance'] = [int(t in ncaa.get(int(s), {}).get('apps', ()) or t in NO_CONTEST.get((config.G, int(s)), {}))
                             for s, t in zip(r.season, r.team)]
     rounds = tournament_rounds(d)
+    rounds.update(nit_rounds(d, {s: k['sel'] for s, k in kd.items() if k['sel']}))
 
     def round_as_of(season, team, ds):
         code = ''
