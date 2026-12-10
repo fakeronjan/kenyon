@@ -70,6 +70,8 @@ def key_dates(d, cur):
             sel = max(dd for dd in days if dd <= sunday)
         done = season < cur or len(ncaa) and x[x.type == 'NCAA'].date.dt.date.max() == days[-1] and len(x[x.type == 'NCAA']) >= 63
         final = days[-1] if done else None
+        if sel is None and season < cur:   # 2020: no tournament, so the season ends at its last game day
+            sel = final
         if season == cur:
             snaps = list(days)
         else:
@@ -136,7 +138,10 @@ def main():
         dump(f'{OUT}/seasons/{season}.json', {'season': season, 'snapshots': snaps})
     seasons = sorted(kd, reverse=True)
     updated = dt.date.today().isoformat()
-    dump(f'{OUT}/seasons_index.json', {'seasons': seasons, 'updated': updated, 'model': config.MODEL})
+    dump(f'{OUT}/seasons_index.json', {'seasons': seasons, 'updated': updated, 'model': config.MODEL,
+                                       'first_date': d.date.min().date().isoformat(), 'last_date': d.date.max().date().isoformat(),
+                                       'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+                                       'disrupted_seasons': config.DISRUPTED})
     dump(f'{OUT}/current_standings.json', {'updated': updated, 'season': latest[0], 'date': latest[1],
                                                'teams': [dict(zip(cols, v)) for v in latest[3]]})
 
@@ -168,6 +173,8 @@ def main():
             dump(f'{OUT}/teams/{slug}/{s}.json', {'season': int(s), **meta, 'cols': tcols,
                                                   'rows': json.loads(y[tcols].to_json(orient='values'))})
             flagged = y[y.eor | y.final]
+            if s == cur and not y.final.any():   # season in progress: its latest row stands in
+                flagged = pd.concat([flagged, y.tail(1)]).drop_duplicates('date')
             summary[str(s)] = {**meta, 'rows': json.loads(flagged[tcols].to_json(orient='values'))}
         info = latest_t.loc[slug]
         hist_names = sorted({n for n in t1[t1.slug == slug].display_name if n != info.display_name})
