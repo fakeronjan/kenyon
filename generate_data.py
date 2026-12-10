@@ -97,6 +97,8 @@ def main():
     names = dict(zip(zip(t1.season, t1.slug), t1.display_name))
     confs = dict(zip(zip(t1.season, t1.slug), t1.conf_abbr))
     r = pd.read_csv('ratings.csv.gz')
+    first = int(d.season.min())   # the first season starts cold: its ratings show from January on
+    r = r[(r.season > first) | (r.date >= f'{first}-01-01')]
     r['conference'] = [confs.get(k, '') for k in zip(r.season, r.team)]
     r['display_name'] = [names.get(k, '') for k in zip(r.season, r.team)]
     for c, k in (('rating', 'rank'), ('rating_o', 'rank_o'), ('rating_d', 'rank_d')):
@@ -141,7 +143,8 @@ def main():
     dump(f'{OUT}/seasons_index.json', {'seasons': seasons, 'updated': updated, 'model': config.MODEL,
                                        'first_date': d.date.min().date().isoformat(), 'last_date': d.date.max().date().isoformat(),
                                        'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
-                                       'disrupted_seasons': config.DISRUPTED})
+                                       'disrupted_seasons': config.DISRUPTED,
+                                       'd1_only_records_through': config.D1_ONLY_RECORDS_THROUGH})
     dump(f'{OUT}/current_standings.json', {'updated': updated, 'season': latest[0], 'date': latest[1],
                                                'teams': [dict(zip(cols, v)) for v in latest[3]]})
 
