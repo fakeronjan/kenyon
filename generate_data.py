@@ -372,8 +372,10 @@ def champions_and_goat(r, d, kd, ncaa):
     """champions.json and goat_*.json, SALAAM's shapes.
 
     champions.json {"NCAA": [{season, final_score, champion, runner_up, final_four: [team, team]}]}, newest
-    first; teams as of the final (end of playoffs), title_count / runner_up_count through that season.
-    goat_ps(_o, _d).json: every champion at the end of the playoffs, by rating (offense, defense).
+    first; teams as of the final (end of playoffs), title_count / runner_up_count all-time through that
+    season (config.PRE_FINALS holds the finals before the data window).
+    goat_ps(_o, _d).json: the top config.GOAT_CHAMPS champions at the end of the playoffs, by rating
+    (offense, defense).
     goat_rs(_o, _d).json: the top 50 team-seasons at the end of the regular season (Selection Sunday).
     GOAT rows carry `finish`, the team's Tournament result that season."""
     by_date = {k: v.set_index('team') for k, v in r.groupby('date')}
@@ -389,6 +391,9 @@ def champions_and_goat(r, d, kd, ncaa):
         return out
 
     entries, titles, runners = [], {}, {}
+    for _, c, ru in config.PRE_FINALS:   # finals before the data window: counts are all-time
+        titles[c] = titles.get(c, 0) + 1
+        runners[ru] = runners.get(ru, 0) + 1
     cur = max(kd)
     for season in sorted(kd):
         n, k = ncaa.get(season, {}), kd[season]
@@ -434,7 +439,7 @@ def champions_and_goat(r, d, kd, ncaa):
     ps = season_rows(lambda k: k.get('final'), champs)
     rs = season_rows(lambda k: k.get('sel'))
     for suffix, field in (('', 'rating'), ('_o', 'rating_o'), ('_d', 'rating_d')):
-        dump(f'{OUT}/goat_ps{suffix}.json', goat(ps, field))
+        dump(f'{OUT}/goat_ps{suffix}.json', goat(ps, field, config.GOAT_CHAMPS))
         dump(f'{OUT}/goat_rs{suffix}.json', goat(rs, field, 50))
 
 
