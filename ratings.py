@@ -43,7 +43,7 @@ def fingerprint():
     h = hashlib.sha1()
     for f in ('engine.py', 'ratings.py', 'data/games_hist.csv.gz', 'data/teams_hist.csv'):
         h.update(open(f, 'rb').read())
-    h.update(repr((config.WINDOW, config.PRIOR_W, config.CAP)).encode())
+    h.update(repr((config.WINDOW, config.CAP, config.RIDGE_LAM)).encode())
     return h.hexdigest()[:16]
 
 
@@ -59,7 +59,10 @@ def main():
         old = old[old.season < cur]
         print('cache hit: past seasons kept,', len(old), 'rows')
     first = cur if old is not None else int(d.season.min())
-    s = Solver(d, window=config.WINDOW, prior_w=config.PRIOR_W, cap=config.CAP)
+    conf = {}   # slug -> [(season, conference or None for independents)], for the mock games' conference pull
+    for sl, se, cf in teams[teams.d1].sort_values('season')[['slug', 'season', 'conf']].itertuples(index=False):
+        conf.setdefault(sl, []).append((int(se), None if pd.isna(cf) or str(cf).startswith('independent') else cf))
+    s = Solver(d, window=config.WINDOW, cap=config.CAP, ridge_lam=config.RIDGE_LAM, conf=conf)
     d1 = teams[teams.d1].groupby('season').slug.apply(set).to_dict()
     day_season = d.groupby('day').season.first()
     frames = []

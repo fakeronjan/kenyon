@@ -3,7 +3,11 @@ MODEL = 'KENYON'
 G = 'men'
 ESPN = 'mens-college-basketball'
 PAGE = 'ncaam'
-WINDOW, PRIOR_W, CAP = 300, 0.15, 35.0   # tuned 12/6/2026 (ncaab-research/engine/tune_men_r2.csv)
+# Rolling window of 110 game days (2026-12, the fleet design: between the NBA's and WNBA's share of a
+# season, a little longer for one-and-done playoffs; last season rolls off by the end of the regular season).
+# RIDGE_LAM: mock games per team pulling it toward its conference average, 20% of a median team's full
+# regular season of evidence in this window (E_full = 14.02 weighted games); see engine.py.
+WINDOW, CAP, RIDGE_LAM = 110, 35.0, 2.804
 # Short-season tags (copy pending Ronjan's approval)
 DISRUPTED = {
     '2020': {'tag': 'COVID', 'category': 'covid',
