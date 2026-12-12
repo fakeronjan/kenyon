@@ -33,7 +33,7 @@ season,date,home,away,neutral,type,espn_id
 2027,2026-12-12,buffalo,ipfw,False,REG,401911048
 2027,2026-12-12,arizona,tennessee-tech,False,REG,401909746
 2027,2026-12-12,boise-state,texas-am-corpus-christi,False,REG,401925101
-2027,2026-12-12,florida-atlantic,virginia-commonwealth,True,REG,401920205
+2027,2026-12-12,virginia-commonwealth,florida-atlantic,True,REG,401920205
 2027,2026-12-12,notre-dame,ohio-state,False,REG,401916321
 2027,2026-12-12,oklahoma,oklahoma-state,True,REG,401906811
 2027,2026-12-12,georgia-state,texas-southern,False,REG,401929415
