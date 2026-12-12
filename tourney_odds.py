@@ -18,7 +18,9 @@ simulations of the rest of the year, the same structure as SALAAM's CFP odds and
    seeded by S-curve (Ronjan's call for the alpha), First Four / opening round included.
 4. The NCAA tournament on neutral courts, except the women's first two rounds at the top four seed
    lines' arenas in seasons where the real tournament did that. From Selection Sunday on, the real
-   bracket (rebuilt from the tournament games) and real results.
+   bracket and real results: a tournament in progress from ESPN's bracket (fetch.py ->
+   data/bracket_current.json, the rest of the bracket built from its first-round games), a finished one
+   rebuilt from its games.
 
 Output per team per game day: tourney_odds (make the field), title_odds, proj (10th/50th/90th
 percentile regular-season wins) and proj_games while regular-season games remain. The same run also
@@ -120,7 +122,7 @@ class Season:
     """One season's simulator. games: that season's D1-vs-D1 games (date Timestamp, home, away,
     home_pts, away_pts, neutral bool, type, ct bool), unplayed ones with NaN points."""
 
-    def __init__(self, y, games, ratings, teams_y, sel, ct_size, auto_confs, elig, model, host_top16):
+    def __init__(self, y, games, ratings, teams_y, sel, ct_size, auto_confs, elig, model, host_top16, bracket=None):
         self.y = y
         self.teams = list(teams_y.slug); self.ix = {s: i for i, s in enumerate(self.teams)}
         self.conf = teams_y.conf_abbr.to_numpy()
@@ -149,6 +151,7 @@ class Season:
         self.curve = ([float(k) for k in ks] + [1.0], [model['curve'][k] for k in ks] + [0.0])
         self.comm = model['committee']
         self.host_top16 = host_top16
+        self.bracket = bracket   # ESPN's bracket for a tournament in progress (fetch.py), else None
         # regular-season record pieces for Proj Record (games against non-D1 schools count, as played)
         self.proj_games = None
 
@@ -434,6 +437,8 @@ class Season:
     def _real(self, d, n, rng, R, want=None):
         T = len(self.teams)
         field = np.zeros((n, T), bool); title = np.zeros((n, T), bool)
+        if self.bracket is not None:
+            return self._from_bracket(d, n, rng, R, want)
         if not len(self.ncaa):
             res = {'field': field, 'title': title, 'W': None}
             if want is not None:
@@ -455,6 +460,74 @@ class Season:
             return w
         sink = []
         champ = play(bracket_tree(self.ncaa))
+        ok = champ >= 0
+        title[np.arange(n)[ok], champ[ok]] = True
+        res = {'field': field, 'title': title, 'W': None}
+        if want is not None:
+            res['cap'] = self._capture(want, n, field, title, played=sink)
+        return res
+
+
+    def _from_bracket(self, d, n, rng, R, want=None):
+        """A tournament in progress: the whole bracket from ESPN's (fetch.py), real results where played,
+        the rest simulated (the women's first two rounds at the top four seed lines' courts, as in
+        _tournament). Game p of a round feeds game ceil(p/2) of the next; a First Four game fills the
+        first-round slot of its region and seed."""
+        T = len(self.teams)
+        field = np.zeros((n, T), bool); title = np.zeros((n, T), bool)
+        gs = self.bracket['games']
+        seed = np.full(T, 99)
+        for g in gs:
+            for sd in (g['a'], g['b']):
+                if sd['team'] in self.ix and sd['seed']:
+                    seed[self.ix[sd['team']]] = sd['seed']
+                    field[:, self.ix[sd['team']]] = True
+        side = lambda sd: sd['team'] if sd['team'] in self.ix else None
+        nodes = {(1, g['pos']): ['g', side(g['a']), side(g['b']), 1] for g in gs if g['round'] == 1}
+        for g in gs:
+            if g['round'] != 0:
+                continue
+            ff = ['g', side(g['a']), side(g['b']), 0]
+            s0 = g['a']['seed'] or g['b']['seed']
+            k = g['region']
+            for p in range((k - 1) * 8 + 1, k * 8 + 1):
+                nd = nodes.get((1, p))
+                if nd is None:
+                    continue
+                gp = next(x for x in gs if x['round'] == 1 and x['pos'] == p)
+                for j, sd, other in ((1, gp['a'], gp['b']), (2, gp['b'], gp['a'])):
+                    # the slot of that seed (a slot still waiting on the game may list no seed: then the one
+                    # facing the seed it pairs with in the first round, 17 - seed)
+                    hit = sd['seed'] == s0 or (sd['seed'] is None and other['seed'] == 17 - s0)
+                    if hit and (nd[j] is None or nd[j] in (ff[1], ff[2])):
+                        nd[j] = ff
+        for rd in range(2, 7):
+            for p in range(1, 2 ** (6 - rd) + 1):
+                nodes[(rd, p)] = ['g', nodes[(rd - 1, 2 * p - 1)], nodes[(rd - 1, 2 * p)], rd]
+        played = self.ncaa[(self.ncaa.date <= d) & self.ncaa.home_pts.notna()]
+        result = {frozenset((h, a)): (h if hp > ap else a) for h, a, hp, ap in zip(played.home, played.away, played.home_pts, played.away_pts)}
+        Rs = np.broadcast_to(R, (n, T))
+        sink = []
+
+        def play(nd):
+            if nd is None:
+                return np.full(n, -1)
+            if isinstance(nd, str):
+                return np.full(n, self.ix[nd])
+            _, l, r, rd = nd
+            x, y = play(l), play(r)
+            if (x >= 0).all() and (y >= 0).all() and (x == x[0]).all() and (y == y[0]).all():
+                w = result.get(frozenset((self.teams[x[0]], self.teams[y[0]])))
+                if w is not None:
+                    return np.full(n, self.ix[w])
+            adv = None
+            if self.host_top16 and rd in (1, 2):
+                sx, sy = seed[np.maximum(x, 0)], seed[np.maximum(y, 0)]
+                adv = np.where(sx <= 4, self.hca, np.where(sy <= 4, -self.hca, 0.0))
+            w = self._game(x, y, Rs, rng, adv)
+            sink.append((x, y, w == x))
+            return w
+        champ = play(nodes[(6, 1)])
         ok = champ >= 0
         title[np.arange(n)[ok], champ[ok]] = True
         res = {'field': field, 'title': title, 'W': None}
@@ -596,7 +669,8 @@ def _load(y, fp):
 
 def _run(J):
     y = J['y']
-    S = Season(y, J['games'], J['ratings'], J['teams'], J['sel'], J['ct_size'], J['auto_confs'], J['elig'], J['model'], J['host'])
+    S = Season(y, J['games'], J['ratings'], J['teams'], J['sel'], J['ct_size'], J['auto_confs'], J['elig'], J['model'], J['host'],
+               J.get('bracket'))
     rows, mu = [], []
     nd = J['allreg'][~J['allreg'].d1]   # games against non-D1 schools: count as played, unplayed ones as wins
     gdays = np.sort(S.g_all.date.unique())
@@ -656,6 +730,9 @@ def compute(d, teams, r, kd, cur):
     d = with_schedule(d)
     r = r.copy()
     out, todo, mus = [], [], []
+    bracket = None   # the tournament in progress, from Selection Sunday on (fetch.py)
+    if os.path.exists('data/bracket_current.json'):
+        bracket = json.load(open('data/bracket_current.json'))
     prev = None
     for y in sorted(kd):
         sel = kd[y]['sel'] or SELECTION_SUNDAY.get(y)
@@ -676,7 +753,7 @@ def compute(d, teams, r, kd, cur):
             ag.append(pd.DataFrame({'date': x.date, 'team': x[me], 'w': x[mp] > x[opp], 'played': x[mp].notna(),
                                     'd1': x[op].isin(set(t.slug))}))
         allreg = pd.concat(ag)
-        _JOB[y] = dict(y=y, fp=fp, save=y != cur, games=gy, ratings=ry, teams=t, sel=sel, ct_size=ct_size, auto_confs=auto_confs, elig=elig,
+        _JOB[y] = dict(y=y, fp=fp, save=y != cur, bracket=bracket if bracket and bracket.get('season') == y and y == cur else None, games=gy, ratings=ry, teams=t, sel=sel, ct_size=ct_size, auto_confs=auto_confs, elig=elig,
                        model=model, host=host, dates=dates, allreg=allreg[allreg.team.isin(set(t.slug))],
                        n_games=allreg.groupby('team').size().to_dict())
         todo.append(y)

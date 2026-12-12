@@ -5,12 +5,14 @@
   data/schedule_current.csv the games still to play, through the national championship (tournament odds)
   (games and schedule both carry ESPN's tip-off time and game note, for Daily Matchups; past seasons' are in
    data/espn_meta.csv.gz)
+  data/bracket_current.json the NCAA tournament bracket from Selection Sunday on (tournament odds)
 
 Teams use Sports Reference slugs (the identity of every past season). An ESPN id seen in an
 earlier season keeps that season's slug; a school new to D1 gets a slug from its name, and the
 run prints it so it can be checked. Earlier days are kept from the last run; the last few days
 are fetched again each run so late finals and score fixes land."""
 import datetime as dt
+import json
 import os
 import re
 import sys
@@ -155,6 +157,38 @@ def day_games(day, season, ids):
     return rows
 
 
+def bracket(season, ids):
+    """The NCAA tournament bracket from ESPN's bracket page, once it's posted (Selection Sunday): every game
+    by round (0 First Four, 1 first round ... 6 final) and position (game p of a round feeds game ceil(p/2)
+    of the next; first-round games 1-8 are region 1 and so on, regions 1 and 2 meet in the Final Four),
+    each side's school and seed (None until known). tourney_odds.py builds the rest of the bracket from it.
+    None if the page has no bracket yet."""
+    url = f'https://www.espn.com/{ESPN}/bracket/_/season/{season}'
+    try:
+        r = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}, timeout=30)
+        html = r.text if r.status_code == 200 else ''
+        j = html.find('"matchups":')
+        if j < 0:
+            return None
+        games, _ = json.JSONDecoder().raw_decode(html[j + len('"matchups":'):])
+    except (requests.RequestException, ValueError):
+        print('bracket page unavailable:', url)
+        return None
+    out = []
+    for m in games:
+        sides = []
+        for k in ('competitorOne', 'competitorTwo'):
+            c = m.get(k) or {}
+            tid = int(c['id']) if str(c.get('id', '')).isdigit() else None
+            seed = int(c['seed']) if str(c.get('seed', '')).isdigit() else None
+            sides.append({'team': ids.get(tid) if tid else None, 'seed': seed})
+        out.append({'round': m.get('roundId'), 'pos': m.get('bracketLocation'), 'region': m.get('regionId'),
+                    'espn_id': int(m['id']) if str(m.get('id', '')).isdigit() else None, 'a': sides[0], 'b': sides[1]})
+    if sum(1 for g in out if g['round'] == 1) != 32:
+        return None
+    return {'season': season, 'games': out}
+
+
 def main():
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date()   # US Eastern (standard time)
     season = current_season(today)
@@ -188,6 +222,12 @@ def main():
     if len(g):
         sched = sched[~sched.espn_id.isin(g.espn_id)]
     sched.to_csv('data/schedule_current.csv', index=False)
+    # the NCAA tournament bracket, once it's out (March on)
+    if today.month in (3, 4):
+        b = bracket(season, ids)
+        if b is not None:
+            with open('data/bracket_current.json', 'w') as f:
+                json.dump(b, f, separators=(',', ':'))
     print(f'season {season}: {len(t)} D1 teams, {len(g)} games through {g.date.max() if len(g) else "-"}'
           f' ({len(new)} fetched from {start}), {len(sched)} still to play')
 
