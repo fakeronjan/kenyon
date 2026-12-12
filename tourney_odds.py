@@ -7,8 +7,10 @@ simulations of the rest of the year, the same structure as SALAAM's CFP odds and
 2. Conference tournaments: seeded by simulated conference record, sized like the conference's
    tournament that season (last season's while the current one hasn't started), top seeds get byes,
    neutral courts. The winner takes the automatic bid; a conference with no tournament gives it to its
-   regular-season champion. Once a tournament is under way its real results stand and the teams still
-   alive play on.
+   regular-season champion. Once a conference's regular season is over, its games already set (both
+   teams known, as ESPN lists them) are played as scheduled, at their real sites; once a tournament is
+   under way its real results stand, and the teams still alive, plus those yet to play (byes), play on.
+   (A tournament in progress this season keeps last season's size.)
 3. Selection and seeding: committee score = beta . standardized features (rating, wins, losses, wins
    over top-50 and top-100 teams, RPI), fit to every real field and seed line (research:
    power-rankings-research/ncaa-odds-2026-12); Gumbel noise; at-large spots go to the best eligible
@@ -19,11 +21,13 @@ simulations of the rest of the year, the same structure as SALAAM's CFP odds and
    bracket (rebuilt from the tournament games) and real results.
 
 Output per team per game day: tourney_odds (make the field), title_odds, proj (10th/50th/90th
-percentile regular-season wins) and proj_games while regular-season games remain.
+percentile regular-season wins) and proj_games while regular-season games remain. The same run also
+gives Daily Matchups (daily_matchups.py) the next game day's win probabilities and stakes, read from the
+simulations without changing them (matchup_rows).
 
-Past seasons are cached one file per season in tourney_cache/ (Actions cache, not git) under a
-fingerprint of this file, the model file, the season's games and its ratings (rounded: the engine
-isn't bit-reproducible). Each season is saved as soon as it finishes, so a run cut short keeps its
+Past seasons are cached in tourney_cache/ (Actions cache, not git; <season>.csv.gz odds, <season>.mu.csv.gz
+matchups) under a fingerprint of this file, the model file, the season's games and its ratings
+(rounded: the engine isn't bit-reproducible). Each season is saved as soon as it finishes, so a run cut short keeps its
 progress. The current season is recomputed every run."""
 import hashlib
 import json
@@ -40,6 +44,9 @@ CHUNK = 2_000
 MODEL = 'data/tourney_model.json'
 CACHE = 'tourney_cache'   # <season>.csv.gz + <season>.fp per finished season (Actions cache, not git)
 COLS = ['season', 'date', 'team', 'tourney_odds', 'title_odds', 'proj', 'proj_games']
+# Daily Matchups (daily_matchups.py): per game from the run going into its day: home win probability and, for
+# each team, make-the-field and title odds with a win and with a loss (field blank once the field is set)
+MU_COLS = ['date', 'home', 'away', 'p_home', 'h_fw', 'h_fl', 'h_tw', 'h_tl', 'a_fw', 'a_fl', 'a_tw', 'a_tl']
 # Selection Sunday of the season in progress (set each year; past seasons come from the games)
 SELECTION_SUNDAY = {2027: '2027-03-14'}
 
@@ -119,10 +126,14 @@ class Season:
         self.conf = teams_y.conf_abbr.to_numpy()
         g = games[games.home.isin(self.ix) & games.away.isin(self.ix)].copy()
         g['h'] = g.home.map(self.ix); g['a'] = g.away.map(self.ix)
+        self.g_all = g
         self.sel = pd.Timestamp(sel)
         pre = g[~g.type.isin(['NCAA', 'NIT', 'POST']) & (g.date <= self.sel)]
         self.reg = pre[~pre.ct].reset_index(drop=True)
-        self.ctg = pre[pre.ct & pre.home_pts.notna()].reset_index(drop=True)
+        self.ctall = pre[pre.ct].reset_index(drop=True)   # conference-tournament games, played and scheduled
+        # each conference's last regular-season conference game: its bracket is set once that's played
+        rc = self.reg[self.conf[self.reg.h] == self.conf[self.reg.a]]
+        self.conf_reg_end = rc.groupby(self.conf[rc.h]).date.max().to_dict()
         self.ncaa = g[g.type == 'NCAA']
         self.first, self.last_reg = self.reg.date.min(), self.reg.date.max()
         self.ct_size = {c: n for c, n in ct_size.items() if c in auto_confs}
@@ -151,28 +162,50 @@ class Season:
         f = (pd.Timestamp(d) - self.first).days / max((self.last_reg - self.first).days, 1)
         return 0.0 if f >= 1 else float(np.interp(max(f, 0.0), *self.curve))
 
-    def odds_at(self, d, n_sims=N_SIMS):
+    def odds_at(self, d, n_sims=N_SIMS, want=None):
+        """want (Daily Matchups): {'reg': [row in self.reg], 'pairs': [(home, away) team index]} for the next
+        game day's games; adds 'cap' with each simulation's drift E, wins W, field, champion, the regular-season
+        games' results and the postseason games' results (x won). Read-only: the odds are unchanged."""
         T = len(self.teams)
         acc = {k: np.zeros(T) for k in ('field', 'title')}
-        wins = []
+        wins, caps = [], []
         for c0 in range(0, n_sims, CHUNK):
             rng = np.random.default_rng([int(pd.Timestamp(d).strftime('%Y%m%d')), c0])
-            res = self._chunk(pd.Timestamp(d), min(CHUNK, n_sims - c0), rng)
+            res = self._chunk(pd.Timestamp(d), min(CHUNK, n_sims - c0), rng, want)
             for k in acc:
                 acc[k] += res[k].sum(0)
             if res.get('W') is not None:
                 wins.append(res['W'])
+            if want is not None:
+                caps.append(res['cap'])
         out = {k: v / n_sims for k, v in acc.items()}
         out['W'] = np.concatenate(wins) if wins else None
+        if want is not None:
+            out['cap'] = {k: (np.concatenate([c[k] for c in caps]) if caps[0][k] is not None else None)
+                          for k in caps[0] if k != 'pair'}
+            out['cap']['pair'] = {pk: np.concatenate([c['pair'][pk] for c in caps]) for pk in caps[0]['pair']}
         return out
+
+    def _capture(self, want, n, field, title, E=None, W=None, hw=None, played=None):
+        """played: [(x, y, x won)] per-simulation postseason results (arrays, -1 = didn't meet)."""
+        champ = np.where(title.any(1), title.argmax(1), -1)
+        pair = {}
+        for x, y in want['pairs']:
+            won = np.zeros(n, bool); met = np.zeros(n, bool)
+            for gx, gy, gw in played or ():
+                m1 = (gx == x) & (gy == y); m2 = (gx == y) & (gy == x)
+                won |= (m1 & gw) | (m2 & ~gw); met |= m1 | m2
+            pair[(x, y)] = np.where(met, won, False).astype(np.int8) - (~met).astype(np.int8)   # 1 x won, 0 lost, -1 didn't meet
+        return {'E': None if E is None else E.astype(np.float32), 'W': W, 'field': field, 'champ': champ,
+                'hw': None if hw is None else hw, 'pair': pair}
 
     def _p(self, Rs, h, a, adv):
         return ndtr(self.A * (Rs[:, h] - Rs[:, a] + adv))
 
-    def _chunk(self, d, n, rng):
+    def _chunk(self, d, n, rng, want=None):
         T = len(self.teams); R = self.ratings_at(d)
         if d >= self.sel:
-            return self._real(d, n, rng, R)
+            return self._real(d, n, rng, R, want)
         sd = self.sigma(d)
         E = rng.normal(0, sd, (n, T)) if sd > 0 else np.zeros((n, T))
         Rs = R[None, :] + E
@@ -200,7 +233,6 @@ class Season:
         G = dict(hd=hd, ad=ad, hwd=hwd, hr=hr, ar=ar, hwr=hwr, Hr=Hr, Ar=Ar)
         auto = np.zeros((n, T), bool)
         ct_games = []
-        played_ct = self.ctg[self.ctg.date <= d]
         for c, size in self.ct_size.items():
             mem = np.where((self.conf == c) & self.elig)[0]
             if not len(mem):
@@ -210,20 +242,56 @@ class Season:
             if size == 0:
                 auto[np.arange(n), order[:, 0]] = True
                 continue
-            cg = played_ct[self.conf[played_ct.h] == c]
-            if len(cg):   # under way: real participants and results, the teams still alive play on
-                parts = set(cg.h) | set(cg.a)
-                gone = set(np.where(cg.home_pts > cg.away_pts, cg.a, cg.h))
-                alive = np.array([t for t in mem if t in parts and t not in gone])
-                for x in cg.itertuples():
-                    ct_games.append((np.full(n, x.h), np.full(n, x.a), np.full(n, x.home_pts > x.away_pts)))
-                if not len(alive):
-                    continue
-                pos = np.argsort(np.argsort(-key, axis=1), axis=1)
-                apos = pos[:, [int(np.where(mem == t)[0][0]) for t in alive]]
-                seeded = alive[np.argsort(apos, axis=1)]
-            else:
+            cg = self.ctall[self.conf[self.ctall.h] == c]
+            done = (cg.date <= d).to_numpy() & cg.home_pts.notna().to_numpy()
+            played, fut = cg[done], cg[~done].sort_values('date', kind='stable')
+            # Games already set (both teams' next tournament game, as ESPN lists them once both are known),
+            # counted only once the conference's regular season is over and its bracket is set
+            pending = []
+            if d >= self.conf_reg_end.get(c, pd.Timestamp.min) and len(fut):
+                nxt = {}
+                for i, x in enumerate(fut.itertuples()):
+                    for t in (x.h, x.a):
+                        nxt.setdefault(t, i)
+                pending = [x for i, x in enumerate(fut.itertuples()) if nxt[x.h] == i and nxt[x.a] == i]
+            if not len(played) and not pending:
                 seeded = order[:, :min(size, len(mem))]
+                auto[np.arange(n), self._single_elim(seeded, Rs, rng, ct_games)] = True
+                continue
+            # Under way or set: real results stand, set games are played as scheduled, and the field is
+            # the teams known to be in it plus the best-placed others up to the tournament's size (byes)
+            gone = set(np.where(played.home_pts > played.away_pts, played.a, played.h))
+            for x in played.itertuples():
+                ct_games.append((np.full(n, x.h), np.full(n, x.a), np.full(n, x.home_pts > x.away_pts)))
+            known = [t for t in mem if t in (set(played.h) | set(played.a) | {x.h for x in pending} | {x.a for x in pending})]
+            m = max(size - len(known), 0)
+            alive_k = np.array([t for t in known if t not in gone], int)
+            if m:
+                free = ~np.isin(order, known)
+                pick = free & (np.cumsum(free, axis=1) <= m)
+                fill = order[pick].reshape(n, -1)
+                A = np.concatenate([np.broadcast_to(alive_k, (n, len(alive_k))), fill], axis=1)
+            else:
+                A = np.broadcast_to(alive_k, (n, len(alive_k))).copy()
+            out = np.zeros((n, A.shape[1]), bool)
+            n_out = 0
+            for x in pending:   # set games first, at their real sites
+                hin, ain = x.h in alive_k, x.a in alive_k
+                adv = 0.0 if x.neutral else self.hca
+                p = ndtr(self.A * (Rs[:, x.h] - Rs[:, x.a] + adv))
+                hwin = rng.random(n) < p
+                ct_games.append((np.full(n, x.h), np.full(n, x.a), hwin))
+                if hin and ain:   # (a team that can't take the bid, still in its transition years, isn't in the field)
+                    out[:, int(np.where(alive_k == x.h)[0][0])] |= ~hwin
+                    out[:, int(np.where(alive_k == x.a)[0][0])] |= hwin
+                    n_out += 1
+            k = A.shape[1] - n_out
+            if k <= 0:
+                continue
+            A = A[~out].reshape(n, k)
+            pos = np.argsort(np.argsort(-key, axis=1), axis=1)
+            P = np.take_along_axis(pos, np.searchsorted(mem, A), 1)
+            seeded = np.take_along_axis(A, np.argsort(P, axis=1), 1)
             auto[np.arange(n), self._single_elim(seeded, Rs, rng, ct_games)] = True
         F = self._features(Rs, h, a, G, ct_games, W_reg)
         b = self.comm
@@ -236,7 +304,11 @@ class Season:
         field[np.arange(n)[:, None], np.argsort(-cand, axis=1)[:, :n_al]] = True
         champ = self._tournament(Z, field, auto, Rs, rng)
         title = np.zeros((n, T), bool); title[np.arange(n), champ] = True
-        return {'field': field, 'title': title, 'W': W_reg if rest.any() else None}
+        res = {'field': field, 'title': title, 'W': W_reg if rest.any() else None}
+        if want is not None:
+            res['cap'] = self._capture(want, n, field, title, E=E, W=W_reg, hw=hw[:, want['reg']] if want['reg'] else None,
+                                       played=ct_games)
+        return res
 
     def _single_elim(self, seeded, Rs, rng, sink):
         n, k = seeded.shape
@@ -359,11 +431,14 @@ class Season:
             regions.append(S[:, 0])
         return self._game(self._game(regions[0], regions[3], Rs, rng), self._game(regions[1], regions[2], Rs, rng), Rs, rng)
 
-    def _real(self, d, n, rng, R):
+    def _real(self, d, n, rng, R, want=None):
         T = len(self.teams)
         field = np.zeros((n, T), bool); title = np.zeros((n, T), bool)
         if not len(self.ncaa):
-            return {'field': field, 'title': title, 'W': None}
+            res = {'field': field, 'title': title, 'W': None}
+            if want is not None:
+                res['cap'] = self._capture(want, n, field, title)
+            return res
         for t in set(self.ncaa.home) | set(self.ncaa.away):
             field[:, self.ix[t]] = True
         Rs = np.broadcast_to(R, (n, T))
@@ -375,11 +450,17 @@ class Season:
             x, y = play(l), play(r)
             if date <= d and hp == hp:
                 return np.full(n, self.ix.get(hm if hp > ap else aw, -1))
-            return self._game(x, y, Rs, rng)
+            w = self._game(x, y, Rs, rng)
+            sink.append((x, y, w == x))
+            return w
+        sink = []
         champ = play(bracket_tree(self.ncaa))
         ok = champ >= 0
         title[np.arange(n)[ok], champ[ok]] = True
-        return {'field': field, 'title': title, 'W': None}
+        res = {'field': field, 'title': title, 'W': None}
+        if want is not None:
+            res['cap'] = self._capture(want, n, field, title, played=sink)
+        return res
 
 
 # ---------------------------------------------------------------------------- per-season setup
@@ -405,9 +486,9 @@ def season_inputs(d, teams, r, y, sel, prev):
         auto_confs = set(c for c in prev[1] if c in ct_size) if prev else set(ct_size)
         if prev:
             members = t.conf_abbr.value_counts()
-            for c in ct_size:
-                if not ct_size[c] and prev[0].get(c):
-                    ct_size[c] = min(prev[0][c], int(members.get(c, 0)))
+            for c in ct_size:   # not started, or under way (games so far undercount it): last season's size
+                if prev[0].get(c):
+                    ct_size[c] = min(max(ct_size[c], prev[0][c]), int(members.get(c, 0)))
     th = teams[teams.d1]
     first = th.groupby('slug').season.min(); y0 = int(first.min())
     elig = np.array([not ((y, s) in BANNED[config.G] or (first.get(s, y0) > y0 + 1 and y - first.get(s, y0) < transition_years(first.get(s, y0), y)))
@@ -436,8 +517,64 @@ def _fingerprint(y, gy, ry):
 _JOB = {}
 
 
-def _save(y, rows, fp):
+def _win_value(y, wins, ctrl):
+    """(mean of y, change in y per extra regular-season win), as DUNCAN's daily_matchups.py: regress the
+    per-simulation outcome on the team's final win total plus both teams' drift offsets, so the slope is the
+    value of one more win (splitting the simulations by this one game's result also sorts them by how
+    strong the drift draw made each team, which inflates early-season stakes)."""
+    y = y.astype(float)
+    m = float(y.mean())
+    if np.ptp(wins) == 0:
+        return m, 0.0
+    X = np.column_stack([np.ones(len(y)), wins, ctrl])
+    return m, max(float(np.linalg.lstsq(X, y, rcond=None)[0][1]), 0.0)
+
+
+def _around(m, b, pw):
+    """Split mean m into (with a win, with a loss) for a +b per-win effect."""
+    clip = lambda v: min(max(v, 0.0), 1.0)
+    return clip(m + b * (1 - pw)), clip(m - b * pw)
+
+
+def _split(y, won):
+    """Postseason games: split the simulations by the game's result."""
+    y = y.astype(float)
+    return (float(y[won].mean()) if won.any() else None, float(y[~won].mean()) if (~won).any() else None)
+
+
+def matchup_rows(S, D, o, want):
+    """MU_COLS rows for day D's games from odds_at(..., want) output."""
+    cap, rows, ds = o['cap'], [], str(pd.Timestamp(D).date())
+    r4 = lambda v: None if v is None else round(v, 4)
+    for k, ri in enumerate(want['reg']):
+        x = S.reg.iloc[ri]; h, a = int(x.h), int(x.a)
+        p = float(cap['hw'][:, k].mean())
+        st = []
+        for t, opp, pw in ((h, a, p), (a, h, 1 - p)):
+            ctrl = cap['E'][:, [t, opp]]
+            fm, fb = _win_value(cap['field'][:, t], cap['W'][:, t], ctrl)
+            tm, tb = _win_value(cap['champ'] == t, cap['W'][:, t], ctrl)
+            st += [*_around(fm, fb, pw), *_around(tm, tb, pw)]
+        rows.append([ds, S.teams[h], S.teams[a], round(p, 4)] + [r4(v) for v in st])
+    for x, y in want['pairs']:
+        v = cap['pair'][(x, y)]; met = v >= 0
+        if met.mean() < 0.99:
+            continue
+        won = v[met] == 1
+        st = []
+        for t, w in ((x, won), (y, ~won)):
+            f = cap['field'][met, t]
+            st += list(_split(f, w)) if not f.all() else [None, None]   # the field is set: title odds only
+            st += list(_split(cap['champ'][met] == t, w))
+        rows.append([ds, S.teams[x], S.teams[y], round(float(won.mean()), 4)] + [r4(v) for v in st])
+    return rows
+
+
+def _save(y, rows, fp, mu=None):
     os.makedirs(CACHE, exist_ok=True)
+    if mu is not None:
+        pd.DataFrame(mu, columns=MU_COLS).to_csv(f'{CACHE}/{y}.mu.tmp.csv.gz', index=False)
+        os.replace(f'{CACHE}/{y}.mu.tmp.csv.gz', f'{CACHE}/{y}.mu.csv.gz')
     df = pd.DataFrame(rows, columns=COLS)
     q = pd.DataFrame(df.proj.apply(lambda v: v if isinstance(v, list) else [None] * 3).tolist(), columns=['p10', 'p50', 'p90'])
     df = pd.concat([df.drop(columns='proj'), q], axis=1)
@@ -448,23 +585,40 @@ def _save(y, rows, fp):
 
 def _load(y, fp):
     p = f'{CACHE}/{y}.csv.gz'
-    if not (os.path.exists(p) and os.path.exists(f'{CACHE}/{y}.fp') and open(f'{CACHE}/{y}.fp').read() == fp):
+    if not (os.path.exists(p) and os.path.exists(f'{CACHE}/{y}.mu.csv.gz') and os.path.exists(f'{CACHE}/{y}.fp')
+            and open(f'{CACHE}/{y}.fp').read() == fp):
         return None
     df = pd.read_csv(p)
     df['proj'] = [[int(a), int(b), int(c)] if a == a else None for a, b, c in zip(df.p10, df.p50, df.p90)]
-    return df[COLS]
+    mu = pd.read_csv(f'{CACHE}/{y}.mu.csv.gz')
+    return df[COLS], mu.astype(object).where(mu.notna(), None).values.tolist()
 
 
 def _run(J):
     y = J['y']
     S = Season(y, J['games'], J['ratings'], J['teams'], J['sel'], J['ct_size'], J['auto_confs'], J['elig'], J['model'], J['host'])
-    rows = []
+    rows, mu = [], []
     nd = J['allreg'][~J['allreg'].d1]   # games against non-D1 schools: count as played, unplayed ones as wins
-    for ds in J['dates']:
+    gdays = np.sort(S.g_all.date.unique())
+    ncaa_pairs = S.ncaa.assign(h=S.ncaa.home.map(S.ix), a=S.ncaa.away.map(S.ix))
+    for i, ds in enumerate(J['dates']):
         d = pd.Timestamp(ds)
         if d < S.first:
             continue
-        o = S.odds_at(ds)
+        # Daily Matchups: the next game day's games, previewed from this run (the ratings going into that day)
+        nxt = pd.Timestamp(J['dates'][i + 1]) if i + 1 < len(J['dates']) else None
+        later = gdays[gdays > np.datetime64(d)]
+        D = pd.Timestamp(later[0]) if len(later) and (nxt is None or later[0] <= np.datetime64(nxt)) else None
+        want = None
+        if D is not None:
+            pairs = [(int(x.h), int(x.a)) for x in S.ctall[S.ctall.date == D].itertuples()]
+            pairs += [(int(x.h), int(x.a)) for x in ncaa_pairs[ncaa_pairs.date == D].dropna(subset=['h', 'a']).itertuples()]
+            want = {'reg': list(np.where((S.reg.date == D).to_numpy())[0]), 'pairs': pairs}
+            if not want['reg'] and not pairs:
+                want = None
+        o = S.odds_at(ds, want=want)
+        if want is not None:
+            mu += matchup_rows(S, D, o, want)
         W = o['W']
         if W is not None:
             past = nd[(nd.date <= d) & nd.played]
@@ -477,24 +631,31 @@ def _run(J):
                 row[5] = q[:, i].tolist(); row[6] = int(J['n_games'].get(t, 0))
             rows.append(row)
     if J.get('save'):
-        _save(y, rows, J['fp'])
-    return rows
+        _save(y, rows, J['fp'], mu)
+    return rows, mu
 
 
-def compute(d, teams, r, kd, cur):
-    """d: ratings.load_games() games; teams: load_teams(); r: ratings.csv.gz; kd: key_dates().
-    Returns a DataFrame (season, date, team, tourney_odds, title_odds, proj, proj_games)."""
-    model = json.load(open(MODEL))
+def with_schedule(d):
+    """Games plus the season in progress's games still to play (data/schedule_current.csv, NaN points)."""
     d = d.copy()
     d['date'] = pd.to_datetime(d.date)
-    if os.path.exists('data/schedule_current.csv'):   # the season in progress: games still to play
+    if os.path.exists('data/schedule_current.csv'):
         s = pd.read_csv('data/schedule_current.csv')
         if len(s):
             s['date'] = pd.to_datetime(s.date); s['neutral'] = s.neutral.astype(str).str.lower().eq('true')
             s = s[~s.espn_id.isin(d.espn_id)] if 'espn_id' in d else s
             d = pd.concat([d, s.assign(home_pts=np.nan, away_pts=np.nan)], ignore_index=True)
+    return d
+
+
+def compute(d, teams, r, kd, cur):
+    """d: ratings.load_games() games; teams: load_teams(); r: ratings.csv.gz; kd: key_dates().
+    Returns (odds, matchups): odds = DataFrame (season, date, team, tourney_odds, title_odds, proj, proj_games);
+    matchups = DataFrame of MU_COLS (daily_matchups.py)."""
+    model = json.load(open(MODEL))
+    d = with_schedule(d)
     r = r.copy()
-    out, todo = [], []
+    out, todo, mus = [], [], []
     prev = None
     for y in sorted(kd):
         sel = kd[y]['sel'] or SELECTION_SUNDAY.get(y)
@@ -508,7 +669,7 @@ def compute(d, teams, r, kd, cur):
         fp = _fingerprint(y, gy, ry)
         hit = _load(y, fp) if y != cur else None
         if hit is not None:
-            out.append(hit); continue
+            out.append(hit[0]); mus += hit[1]; continue
         ag = []
         for me, op, mp, opp in (('home', 'away', 'home_pts', 'away_pts'), ('away', 'home', 'away_pts', 'home_pts')):
             x = gy[~gy.type.isin(['NCAA', 'NIT', 'POST']) & ~gy.ct & (gy.date <= pd.Timestamp(sel))]
@@ -529,8 +690,8 @@ def compute(d, teams, r, kd, cur):
                 res = list(p.imap_unordered(_run, [_JOB[y] for y in sorted(todo, key=lambda y: -len(_JOB[y]['dates']))], chunksize=1))
         else:
             res = [_run(_JOB[y]) for y in todo]
-        for rows in res:
-            out.append(pd.DataFrame(rows, columns=COLS))
+        for rows, mu in res:
+            out.append(pd.DataFrame(rows, columns=COLS)); mus += mu
     res = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)
     print(f'tourney odds: {len(todo)} seasons simulated, {len(kd) - len(todo)} from cache')
-    return res
+    return res, pd.DataFrame(mus, columns=MU_COLS)

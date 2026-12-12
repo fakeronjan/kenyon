@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 import config
+import daily_matchups
 import tourney_odds
 from engine import NON_D1
 from ratings import load_games, load_teams
@@ -499,7 +500,7 @@ def main():
     r = r.drop(columns='_d')
 
     # tournament odds and projected regular-season record (tourney_odds.py), every game day
-    odds = tourney_odds.compute(d, teams, r, kd, cur)
+    odds, mu = tourney_odds.compute(d, teams, r, kd, cur)
     if len(odds):
         r = r.merge(odds.drop(columns='season'), on=['date', 'team'], how='left')
     else:
@@ -586,6 +587,28 @@ def main():
     index.sort(key=lambda t: t['display_name'])
     dump(f'{OUT}/teams_index.json', index)
     champions_and_goat(r, d, kd, ncaa)
+
+    # Daily Matchups (daily_matchups.py): every D1-vs-D1 game from the ratings going into its day, with win
+    # probability, line, O/U and stakes; one file per season, {cols, rows}
+    # tip-off times and ESPN notes: data/espn_meta.csv.gz (backfill, 12/2026), then the games themselves
+    # (fetch.py saves both since then)
+    dg = tourney_odds.with_schedule(d)
+    meta = {}
+    if os.path.exists('data/espn_meta.csv.gz'):
+        m = pd.read_csv('data/espn_meta.csv.gz')
+        meta = {int(e): (st if st == st else None, nt if nt == nt else None) for e, st, nt in zip(m.espn_id, m.start, m.note)}
+    if 'start' in dg:
+        x = dg[dg.espn_id.notna() & dg.start.notna()]
+        meta.update({int(e): (st, nt if nt == nt else None) for e, st, nt in zip(x.espn_id, x.start, x.get('note', pd.Series(None, index=x.index)))})
+    dm = daily_matchups.build(dg, r, mu, kd, json.load(open(tourney_odds.MODEL)), confs, meta, cur)
+    daily_matchups.add_juice(dm, {y for y in dm if y != cur})
+    schools = dict(zip(zip(t1.season, t1.slug), t1.school))
+    if os.path.exists(f'{OUT}/daily_matchups'):
+        shutil.rmtree(f'{OUT}/daily_matchups')
+    for y, days in dm.items():
+        dump(f'{OUT}/daily_matchups/{y}.json', daily_matchups.season_table(y, days, names, schools, kd[y]['labels']))
+    live = cur if any(g['result'] is None for dd in dm.get(cur, []) for g in dd['games']) else None
+    dump(f'{OUT}/daily_matchups/index.json', {'seasons': sorted(dm, reverse=True), 'live_season': live})
     print(f'{config.MODEL}: {len(seasons)} seasons, {sum(len(k["snaps"]) for k in kd.values())} snapshots, {len(index)} teams')
 
 

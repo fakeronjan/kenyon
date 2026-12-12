@@ -3,6 +3,8 @@
   data/games_current.csv   every final game of the current season involving a D1 team
   data/teams_current.csv   this season's D1 teams: slug, conference, display name, ESPN id
   data/schedule_current.csv the games still to play, through the national championship (tournament odds)
+  (games and schedule both carry ESPN's tip-off time and game note, for Daily Matchups; past seasons' are in
+   data/espn_meta.csv.gz)
 
 Teams use Sports Reference slugs (the identity of every past season). An ESPN id seen in an
 earlier season keeps that season's slug; a school new to D1 gets a slug from its name, and the
@@ -97,6 +99,12 @@ def game_type(e, c):
     return 'REG'
 
 
+def start_note(e, c):
+    """Tip-off (UTC ISO, when ESPN marks the time valid) and the competition's note headlines (Daily Matchups)."""
+    start = e.get('date') if c.get('timeValid', True) else None
+    return start, ' | '.join(n.get('headline', '') for n in c.get('notes', []) if n.get('headline'))
+
+
 def day_schedule(day, season, ids):
     """Games not yet played on one day (both schools known): the tournament-odds sim's schedule."""
     d = get(f'{API}/site/v2/sports/basketball/{ESPN}/scoreboard', dates=day.strftime('%Y%m%d'), groups=50, limit=500)
@@ -112,8 +120,9 @@ def day_schedule(day, season, ids):
         hid, aid = int(h['team'].get('id') or 0), int(a['team'].get('id') or 0)
         if hid not in ids and aid not in ids:
             continue
+        start, note = start_note(e, c)
         rows.append(dict(season=season, date=day.isoformat(), home=ids.get(hid, NON_D1), away=ids.get(aid, NON_D1),
-                         neutral=bool(c.get('neutralSite')), type=game_type(e, c), espn_id=int(e['id'])))
+                         neutral=bool(c.get('neutralSite')), type=game_type(e, c), espn_id=int(e['id']), start=start, note=note))
     return rows
 
 
@@ -142,7 +151,7 @@ def day_games(day, season, ids):
                          away_name=a['team'].get('displayName') or a['team'].get('location'),
                          neutral=bool(c.get('neutralSite')), home_pts=hs, away_pts=as_,
                          ot=(f'{per - 2}OT' if per > 3 else 'OT') if per > 2 else '',
-                         type=typ, source='espn', espn_id=int(e['id'])))
+                         type=typ, source='espn', espn_id=int(e['id']), start=start_note(e, c)[0], note=start_note(e, c)[1]))
     return rows
 
 
@@ -175,7 +184,7 @@ def main():
     while day <= dt.date(season, 4, 10):
         rows += day_schedule(day, season, ids)
         day += dt.timedelta(days=1)
-    sched = pd.DataFrame(rows, columns=['season', 'date', 'home', 'away', 'neutral', 'type', 'espn_id'])
+    sched = pd.DataFrame(rows, columns=['season', 'date', 'home', 'away', 'neutral', 'type', 'espn_id', 'start', 'note'])
     if len(g):
         sched = sched[~sched.espn_id.isin(g.espn_id)]
     sched.to_csv('data/schedule_current.csv', index=False)
