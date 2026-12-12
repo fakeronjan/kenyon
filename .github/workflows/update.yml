@@ -50,8 +50,27 @@ jobs:
             ratings.fp
           key: kenyon-ratings-${{ github.run_id }}
 
+      # tourney_cache/: tournament odds for every game day, one file per season (tourney_odds.py). A
+      # season is reused when its fingerprint (code, model file, games, ratings) matches; the current
+      # season is simulated every run. A cold build simulates every season. The step
+      # has a time limit and the cache is saved even if it fails, so a cut-off build keeps its progress.
+      - name: Restore tournament odds cache
+        uses: actions/cache/restore@v4
+        with:
+          path: tourney_cache
+          key: kenyon-tourney-${{ github.run_id }}
+          restore-keys: kenyon-tourney-
+
       - name: Generate web data
+        timeout-minutes: 300
         run: python generate_data.py
+
+      - name: Save tournament odds cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: tourney_cache
+          key: kenyon-tourney-${{ github.run_id }}
 
       - name: Commit and push
         run: |

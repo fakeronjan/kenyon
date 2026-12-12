@@ -5,3 +5,4 @@ __pycache__/
 # engine scratchpad: lives in the Actions cache, rebuilt from scratch on a miss
 ratings.csv.gz
 ratings.fp
+tourney_cache/

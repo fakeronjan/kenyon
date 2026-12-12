@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 import config
+import tourney_odds
 from engine import NON_D1
 from ratings import load_games, load_teams
 
@@ -408,6 +409,10 @@ def champions_and_goat(r, d, kd, ncaa):
         g = d[(d.season == season) & (d.type == 'NCAA')].sort_values('date').iloc[-1]
         hi, lo = sorted((int(g.home_pts), int(g.away_pts)), reverse=True)
         champ = team(snap.loc[n['champ']], n['champ']); champ['title_count'] = titles[n['champ']]
+        sel_snap = by_date.get(k.get('sel'))   # title odds going into the tournament (DUNCAN's rs_title_odds)
+        if sel_snap is not None and n['champ'] in sel_snap.index and sel_snap.loc[n['champ'], 'title_odds'] is not None:
+            champ['rs_title_odds'] = float(sel_snap.loc[n['champ'], 'title_odds'])
+            champ['rs_title_odds_rank'] = int(sel_snap.loc[n['champ'], 'title_odds_rank'])
         ru = team(snap.loc[n['ru']], n['ru']); ru['runner_up_count'] = runners[n['ru']]
         f4 = snap[snap.ncaa_round == 'F4']
         entries.append({'season': int(season), 'final_score': f'{hi}-{lo}', 'champion': champ, 'runner_up': ru,
@@ -493,12 +498,26 @@ def main():
         r[c] = r[c].fillna('0-0')
     r = r.drop(columns='_d')
 
+    # tournament odds and projected regular-season record (tourney_odds.py), every game day
+    odds = tourney_odds.compute(d, teams, r, kd, cur)
+    if len(odds):
+        r = r.merge(odds.drop(columns='season'), on=['date', 'team'], how='left')
+    else:
+        r['tourney_odds'] = r['title_odds'] = r['proj'] = r['proj_games'] = None
+    for c in ('tourney_odds', 'title_odds'):
+        r[c + '_rank'] = r.groupby('date')[c].rank(ascending=False, method='min')
+        r[c] = r[c].astype(object).where(r[c].notna(), None)
+        r[c + '_rank'] = r[c + '_rank'].astype('Int64').astype(object).where(r[c + '_rank'].notna(), None)
+    r['proj'] = r.proj.where(r.proj.apply(lambda v: isinstance(v, list)), None)
+    r['proj_games'] = r.proj_games.astype('Int64').astype(object).where(r.proj.notna(), None)
+
     if os.path.exists(f'{OUT}/seasons'):
         shutil.rmtree(f'{OUT}/seasons')
     if os.path.exists(f'{OUT}/teams'):
         shutil.rmtree(f'{OUT}/teams')
     cols = ['rank', 'conf_rank', 'team', 'display_name', 'conference', 'rating', 'rating_o', 'rating_d', 'rank_o', 'rank_d',
-            'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round']
+            'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round',
+            'tourney_odds', 'tourney_odds_rank', 'title_odds', 'title_odds_rank', 'proj', 'proj_games']
     by_date = dict(tuple(r.groupby('date')))
     latest = None
     for season in sorted(kd):
@@ -539,7 +558,8 @@ def main():
     tr['eor'] = [flag_dates.get(ds) in ('eor', 'both') for ds in tr.date]
     tr['final'] = [flag_dates.get(ds) in ('final', 'both') for ds in tr.date]
     tcols = ['date', 'rating', 'rating_o', 'rating_d', 'rank', 'rank_o', 'rank_d', 'conf_rank',
-             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'eor', 'final', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round']
+             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'eor', 'final', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round',
+             'tourney_odds', 'tourney_odds_rank', 'title_odds', 'title_odds_rank', 'proj', 'proj_games']
     for c in ('rating', 'rating_o', 'rating_d'):
         tr[c] = tr[c].round(2)
     index = []

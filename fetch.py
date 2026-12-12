@@ -2,6 +2,7 @@
 
   data/games_current.csv   every final game of the current season involving a D1 team
   data/teams_current.csv   this season's D1 teams: slug, conference, display name, ESPN id
+  data/schedule_current.csv the games still to play, through the national championship (tournament odds)
 
 Teams use Sports Reference slugs (the identity of every past season). An ESPN id seen in an
 earlier season keeps that season's slug; a school new to D1 gets a slug from its name, and the
@@ -18,6 +19,7 @@ import pandas as pd
 import requests
 
 from config import ESPN
+from engine import NON_D1
 
 API = 'https://site.api.espn.com/apis'
 REFETCH_DAYS = 4
@@ -80,6 +82,41 @@ def teams(season, hist):
     return out
 
 
+def game_type(e, c):
+    """REG, NCAA, NIT, POST (other postseason) or CTOURN (conference tournament: ESPN's note names a
+    "Tournament" or a "Championship" round of a conference game)."""
+    note = ' '.join(n.get('headline', '') for n in c.get('notes', []))
+    if 'NCAA' in note and ('Championship' in note or 'Tournament' in note or 'First Four' in note):
+        return 'NCAA'
+    if 'NIT' in note:
+        return 'NIT'
+    if e['season']['type'] == 3:
+        return 'POST'
+    if ('Tournament' in note or 'Championship' in note) and c.get('conferenceCompetition'):
+        return 'CTOURN'
+    return 'REG'
+
+
+def day_schedule(day, season, ids):
+    """Games not yet played on one day (both schools known): the tournament-odds sim's schedule."""
+    d = get(f'{API}/site/v2/sports/basketball/{ESPN}/scoreboard', dates=day.strftime('%Y%m%d'), groups=50, limit=500)
+    rows = []
+    for e in d.get('events', []):
+        c = e['competitions'][0]
+        if c['status']['type'].get('completed') or e['season']['year'] != season or c['status']['type'].get('name') in ('STATUS_CANCELED', 'STATUS_POSTPONED'):
+            continue
+        side = {t['homeAway']: t for t in c['competitors']}
+        h, a = side.get('home'), side.get('away')
+        if not h or not a:
+            continue
+        hid, aid = int(h['team'].get('id') or 0), int(a['team'].get('id') or 0)
+        if hid not in ids and aid not in ids:
+            continue
+        rows.append(dict(season=season, date=day.isoformat(), home=ids.get(hid, NON_D1), away=ids.get(aid, NON_D1),
+                         neutral=bool(c.get('neutralSite')), type=game_type(e, c), espn_id=int(e['id'])))
+    return rows
+
+
 def day_games(day, season, ids):
     d = get(f'{API}/site/v2/sports/basketball/{ESPN}/scoreboard', dates=day.strftime('%Y%m%d'), groups=50, limit=500)
     rows = []
@@ -97,16 +134,7 @@ def day_games(day, season, ids):
         hid, aid = int(h['team']['id']), int(a['team']['id'])
         if hid not in ids and aid not in ids:
             continue
-        note = ' '.join(n.get('headline', '') for n in c.get('notes', []))
-        typ = 'REG'
-        if 'NCAA' in note and ('Championship' in note or 'Tournament' in note or 'First Four' in note):
-            typ = 'NCAA'
-        elif 'NIT' in note:
-            typ = 'NIT'
-        elif e['season']['type'] == 3:
-            typ = 'POST'
-        elif 'Tournament' in note and c.get('conferenceCompetition'):
-            typ = 'CTOURN'
+        typ = game_type(e, c)
         per = c['status'].get('period') or 2
         rows.append(dict(season=season, date=day.isoformat(),
                          home=ids.get(hid), away=ids.get(aid),
@@ -142,8 +170,17 @@ def main():
     if len(g):
         g = g.drop_duplicates('espn_id', keep='last').sort_values(['date', 'espn_id'])
     g.to_csv(path, index=False)
+    # the rest of the season's schedule, through the national championship (tourney_odds.py)
+    rows, day = [], today
+    while day <= dt.date(season, 4, 10):
+        rows += day_schedule(day, season, ids)
+        day += dt.timedelta(days=1)
+    sched = pd.DataFrame(rows, columns=['season', 'date', 'home', 'away', 'neutral', 'type', 'espn_id'])
+    if len(g):
+        sched = sched[~sched.espn_id.isin(g.espn_id)]
+    sched.to_csv('data/schedule_current.csv', index=False)
     print(f'season {season}: {len(t)} D1 teams, {len(g)} games through {g.date.max() if len(g) else "-"}'
-          f' ({len(new)} fetched from {start})')
+          f' ({len(new)} fetched from {start}), {len(sched)} still to play')
 
 
 if __name__ == '__main__':
