@@ -2141,5 +2141,20 @@ season,date,home,away,home_name,away_name,neutral,home_pts,away_pts,ot,type,sour
 2027,2026-12-10,virginia-military-institute,,VMI Keydets,Bluefield Ramblin' Rams,False,89,46,,REG,espn,401926205
 2027,2026-12-10,howard,loyola-il,Howard Bison,Loyola Chicago Ramblers,False,61,71,,REG,espn,401927394
 2027,2026-12-10,northern-arizona,,Northern Arizona Lumberjacks,Nelson American Indian Warriors,False,82,68,,REG,espn,401927868
+2027,2026-12-11,purdue,tennessee,Purdue Boilermakers,Tennessee Volunteers,False,90,63,,REG,espn,401906856
+2027,2026-12-11,kansas-state,wichita-state,Kansas State Wildcats,Wichita State Shockers,True,75,69,,REG,espn,401909803
+2027,2026-12-11,memphis,grand-canyon,Memphis Tigers,Grand Canyon Lopes,False,78,84,OT,REG,espn,401911402
+2027,2026-12-11,western-illinois,tennessee-state,Western Illinois Leathernecks,Tennessee State Tigers,False,56,70,,REG,espn,401911710
+2027,2026-12-11,columbia,army,Columbia Lions,Army Black Knights,False,88,82,,REG,espn,401912236
+2027,2026-12-11,san-diego,prairie-view,San Diego Toreros,Prairie View A&M Panthers,False,87,66,,REG,espn,401917566
+2027,2026-12-11,north-carolina-state,north-carolina-greensboro,NC State Wolfpack,UNC Greensboro Spartans,False,80,49,,REG,espn,401918963
+2027,2026-12-11,colorado-state,wyoming,Colorado State Rams,Wyoming Cowboys,False,88,84,2OT,REG,espn,401924923
+2027,2026-12-11,oregon-state,lamar,Oregon State Beavers,Lamar Cardinals,False,117,90,,REG,espn,401925016
+2027,2026-12-11,san-diego-state,montana-state,San Diego State Aztecs,Montana State Bobcats,False,81,60,,REG,espn,401925883
+2027,2026-12-11,northern-kentucky,south-carolina-state,Northern Kentucky Norse,South Carolina State Bulldogs,False,82,76,OT,REG,espn,401925928
 2027,2026-12-11,texas-san-antonio,denver,UTSA Roadrunners,Denver Pioneers,False,73,81,,REG,espn,401926231
+2027,2026-12-11,liberty,,Liberty Flames,Kentucky Christian Knights,False,118,47,,REG,espn,401926798
+2027,2026-12-11,drake,north-carolina-central,Drake Bulldogs,North Carolina Central Eagles,False,85,67,,REG,espn,401927355
 2027,2026-12-11,evansville,,Evansville Purple Aces,Brescia Bearcats,False,105,62,,REG,espn,401927372
+2027,2026-12-11,california-irvine,northern-iowa,UC Irvine Anteaters,Northern Iowa Panthers,False,89,79,,REG,espn,401927391
+2027,2026-12-11,north-alabama,,North Alabama Lions,Cumberland Phoenix,False,118,71,,REG,espn,401929375
