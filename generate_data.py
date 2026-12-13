@@ -27,6 +27,7 @@ import pandas as pd
 
 import config
 import daily_matchups
+import rivalries
 import tourney_odds
 from engine import NON_D1
 from ratings import load_games, load_teams
@@ -609,6 +610,11 @@ def main():
         dump(f'{OUT}/daily_matchups/{y}.json', daily_matchups.season_table(y, days, names, schools, kd[y]['labels']))
     live = cur if any(g['result'] is None for dd in dm.get(cur, []) for g in dd['games']) else None
     dump(f'{OUT}/daily_matchups/index.json', {'seasons': sorted(dm, reverse=True), 'live_season': live})
+
+    # Rivalries (rivalries.py): every D1 pair that has met, ranked by the fleet ruleset, with the Daily
+    # Matchups numbers on each meeting; school names (the era's)
+    latest_school = t1.sort_values('season').groupby('slug').school.last().to_dict()
+    rivalries.build(dg, dm, set(zip(t1.season, t1.slug)), lambda slug, y: schools.get((y, slug), latest_school.get(slug, slug)), cur)
     print(f'{config.MODEL}: {len(seasons)} seasons, {sum(len(k["snaps"]) for k in kd.values())} snapshots, {len(index)} teams')
 
 
