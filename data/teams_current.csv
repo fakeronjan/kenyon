@@ -309,8 +309,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,northwestern-state,Northwestern State,southland,Southland,Northwestern State Demons,2466,True,Southland Conference
 2027,mcneese-state,McNeese,southland,Southland,McNeese Cowboys,2377,True,Southland Conference
 2027,texas-pan-american,UT Rio Grande Valley,southland,Southland,UT Rio Grande Valley Vaqueros,292,True,Southland Conference
-2027,southeastern-louisiana,SE Louisiana,southland,Southland,SE Louisiana Lions,2545,True,Southland Conference
 2027,texas-am-corpus-christi,Texas A&M-Corpus Christi,southland,Southland,Texas A&M-Corpus Christi Islanders,357,True,Southland Conference
+2027,southeastern-louisiana,SE Louisiana,southland,Southland,SE Louisiana Lions,2545,True,Southland Conference
 2027,alabama-am,Alabama A&M,swac,SWAC,Alabama A&M Bulldogs,2010,True,Southwest Athletic Conference
 2027,grambling,Grambling,swac,SWAC,Grambling Tigers,2755,True,Southwest Athletic Conference
 2027,alabama-state,Alabama State,swac,SWAC,Alabama State Hornets,2011,True,Southwest Athletic Conference
@@ -355,12 +355,12 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,arkansas-little-rock,Little Rock,uac,UAC,Little Rock Trojans,2031,True,United Athletic Conference
 2027,west-georgia,West Georgia,uac,UAC,West Georgia Wolves,2698,True,United Athletic Conference
 2027,san-diego,San Diego,wcc,WCC,San Diego Toreros,301,True,West Coast Conference
-2027,santa-clara,Santa Clara,wcc,WCC,Santa Clara Broncos,2541,True,West Coast Conference
 2027,seattle,Seattle U,wcc,WCC,Seattle U Redhawks,2547,True,West Coast Conference
 2027,saint-marys-ca,Saint Mary's,wcc,WCC,Saint Mary's Gaels,2608,True,West Coast Conference
 2027,pacific,Pacific,wcc,WCC,Pacific Tigers,279,True,West Coast Conference
 2027,pepperdine,Pepperdine,wcc,WCC,Pepperdine Waves,2492,True,West Coast Conference
 2027,san-francisco,San Francisco,wcc,WCC,San Francisco Dons,2539,True,West Coast Conference
+2027,santa-clara,Santa Clara,wcc,WCC,Santa Clara Broncos,2541,True,West Coast Conference
 2027,portland,Portland,wcc,WCC,Portland Pilots,2501,True,West Coast Conference
 2027,loyola-marymount,Loyola Marymount,wcc,WCC,Loyola Marymount Lions,2351,True,West Coast Conference
 2027,denver,Denver,wcc,WCC,Denver Pioneers,2172,True,West Coast Conference

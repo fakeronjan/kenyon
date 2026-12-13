@@ -2188,6 +2188,7 @@ season,date,home,away,home_name,away_name,neutral,home_pts,away_pts,ot,type,sour
 2027,2026-12-12,seattle,,Seattle U Redhawks,Puget Sound Loggers,False,85,48,,REG,espn,401917567,2026-12-13T01:00Z,
 2027,2026-12-12,new-mexico,saint-marys-ca,New Mexico Lobos,Saint Mary's Gaels,False,92,91,OT,REG,espn,401917568,2026-12-12T23:30Z,
 2027,2026-12-12,pacific,utah-valley,Pacific Tigers,Utah Valley Wolverines,False,77,57,,REG,espn,401917569,2026-12-12T22:00Z,
+2027,2026-12-12,murray-state,santa-clara,Murray State Racers,Santa Clara Broncos,True,83,65,,REG,espn,401917570,2026-12-13T04:59Z,Jack Jones Classic
 2027,2026-12-12,vanderbilt,west-georgia,Vanderbilt Commodores,West Georgia Wolves,False,109,59,,REG,espn,401917908,2026-12-12T19:00Z,
 2027,2026-12-12,mississippi,louisiana-monroe,Ole Miss Rebels,UL Monroe Warhawks,True,85,58,,REG,espn,401917986,2026-12-12T19:00Z,
 2027,2026-12-12,california,california-riverside,California Golden Bears,UC Riverside Highlanders,False,90,72,,REG,espn,401918061,2026-12-12T20:00Z,
@@ -2255,6 +2256,7 @@ season,date,home,away,home_name,away_name,neutral,home_pts,away_pts,ot,type,sour
 2027,2026-12-12,wofford,,Wofford Terriers,Virginia Lynchburg Dragons,False,128,41,,REG,espn,401926213,2026-12-12T18:00Z,
 2027,2026-12-12,milwaukee,illinois-chicago,Milwaukee Panthers,UIC Flames,False,68,74,,REG,espn,401926871,2026-12-12T20:00Z,
 2027,2026-12-12,tarleton-state,missouri-state,Tarleton State Texans,Missouri State Bears,False,66,58,,REG,espn,401928627,2026-12-12T18:00Z,
+2027,2026-12-12,hawaii,southeastern-louisiana,Hawai'i Rainbow Warriors,SE Louisiana Lions,False,81,55,,REG,espn,401929007,2026-12-13T04:59Z,
 2027,2026-12-12,oral-roberts,louisiana-lafayette,Oral Roberts Golden Eagles,Louisiana Ragin' Cajuns,False,68,67,OT,REG,espn,401929401,2026-12-12T20:00Z,
 2027,2026-12-12,georgia-state,texas-southern,Georgia State Panthers,Texas Southern Tigers,False,85,80,,REG,espn,401929415,2026-12-12T20:25Z,
 2027,2026-12-12,troy,,Troy Trojans,Mississippi U for Women Owls,False,84,74,,REG,espn,401929437,2026-12-12T21:30Z,
