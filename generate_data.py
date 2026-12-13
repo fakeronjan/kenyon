@@ -27,6 +27,7 @@ import pandas as pd
 
 import config
 import daily_matchups
+import march_madness
 import rivalries
 import tourney_odds
 from engine import NON_D1
@@ -506,6 +507,12 @@ def main():
         r = r.merge(odds.drop(columns='season'), on=['date', 'team'], how='left')
     else:
         r['tourney_odds'] = r['title_odds'] = r['proj'] = r['proj_games'] = None
+        for c in tourney_odds.EXT:
+            r[c] = None
+    # the March Madness race (before Selection Sunday): conference title, a top-4 seed, the Final Four
+    r['ff_odds'] = r['adv_5']
+    for c in ('conf_odds', 'top4_odds', 'ff_odds'):
+        r[c] = r[c].astype(object).where(r[c].notna(), None)
     for c in ('tourney_odds', 'title_odds'):
         r[c + '_rank'] = r.groupby('date')[c].rank(ascending=False, method='min')
         r[c] = r[c].astype(object).where(r[c].notna(), None)
@@ -519,7 +526,8 @@ def main():
         shutil.rmtree(f'{OUT}/teams')
     cols = ['rank', 'conf_rank', 'team', 'display_name', 'conference', 'rating', 'rating_o', 'rating_d', 'rank_o', 'rank_d',
             'record', 'regular_record', 'playoff_record', 'last_match', 'last_match_date', 'conference_champ', 'ncaa_status', 'ncaa_appearance', 'ncaa_round',
-            'tourney_odds', 'tourney_odds_rank', 'title_odds', 'title_odds_rank', 'proj', 'proj_games']
+            'tourney_odds', 'tourney_odds_rank', 'title_odds', 'title_odds_rank', 'proj', 'proj_games',
+            'conf_odds', 'top4_odds', 'ff_odds']
     by_date = dict(tuple(r.groupby('date')))
     latest = None
     for season in sorted(kd):
@@ -594,6 +602,8 @@ def main():
     # tip-off times and ESPN notes: data/espn_meta.csv.gz (backfill, 12/2026), then the games themselves
     # (fetch.py saves both since then)
     dg = tourney_odds.with_schedule(d)
+    # March Madness tab: every tournament from Selection Sunday on (march_madness.py)
+    march_madness.build(dg, odds, r, kd, cur, lambda slug, y: names.get((y, slug), slug))
     meta = {}
     if os.path.exists('data/espn_meta.csv.gz'):
         m = pd.read_csv('data/espn_meta.csv.gz')

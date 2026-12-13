@@ -6,6 +6,7 @@
   (games and schedule both carry ESPN's tip-off time and game note, for Daily Matchups; past seasons' are in
    data/espn_meta.csv.gz)
   data/bracket_current.json the NCAA tournament bracket from Selection Sunday on (tournament odds)
+  data/ncaa_seeds.json, data/ncaa_regions.json  every tournament's seeds and regions, this season's added from the bracket
 
 Teams use Sports Reference slugs (the identity of every past season). An ESPN id seen in an
 earlier season keeps that season's slug; a school new to D1 gets a slug from its name, and the
@@ -171,6 +172,8 @@ def bracket(season, ids):
         if j < 0:
             return None
         games, _ = json.JSONDecoder().raw_decode(html[j + len('"matchups":'):])
+        j = html.find('"regions":[')
+        regions, _ = json.JSONDecoder().raw_decode(html[j + len('"regions":'):]) if j >= 0 else ([], 0)
     except (requests.RequestException, ValueError):
         print('bracket page unavailable:', url)
         return None
@@ -186,7 +189,40 @@ def bracket(season, ids):
                     'espn_id': int(m['id']) if str(m.get('id', '')).isdigit() else None, 'a': sides[0], 'b': sides[1]})
     if sum(1 for g in out if g['round'] == 1) != 32:
         return None
-    return {'season': season, 'games': out}
+    return {'season': season, 'games': out,
+            'regions': {int(r['id']): region_label(r.get('labelPrimary')) for r in regions if str(r.get('id', '')).isdigit()}}
+
+
+def region_label(raw):
+    """ESPN's region label, shortened: 'MIDWEST' -> 'Midwest'; the women's host-city regionals
+    ('REGIONAL 1 IN ALBANY', 'Regional 2 - Birmingham') -> 'Albany 1'."""
+    s = ' '.join((raw or '').split()).title()
+    m = re.match(r'^Regional (\d+)(?: In| -)? (.+)$', s)
+    return f'{m[2]} {m[1]}' if m else s
+
+
+def save_seeds(b):
+    """Add the bracket's seeds and regions to data/ncaa_seeds.json and data/ncaa_regions.json ({season: {team:
+    seed or region}}): tourney_odds.py and the March Madness tab read every tournament's from there."""
+    seeds, regions = {}, {}
+    for g in b['games']:
+        for sd in (g['a'], g['b']):
+            if sd['team'] and sd['seed']:
+                seeds[sd['team']] = sd['seed']
+        if g['round'] == 1 and g['pos']:
+            for sd in (g['a'], g['b']):
+                if sd['team']:
+                    regions[sd['team']] = b['regions'].get((g['pos'] - 1) // 8 + 1, '')
+    for g in b['games']:   # First Four teams: the game's region, else the region of the slot its winner fills
+        if g['round'] == 0:
+            for sd, o in ((g['a'], g['b']), (g['b'], g['a'])):
+                if sd['team'] and sd['team'] not in regions:
+                    regions[sd['team']] = b['regions'].get(g['region'], '') if g['region'] else regions.get(o['team'], '')
+    for path, new in (('data/ncaa_seeds.json', seeds), ('data/ncaa_regions.json', regions)):
+        cur = json.load(open(path)) if os.path.exists(path) else {}
+        cur[str(b['season'])] = dict(sorted(new.items()))
+        with open(path, 'w') as f:
+            json.dump(dict(sorted(cur.items())), f, indent=0)
 
 
 def main():
@@ -228,6 +264,7 @@ def main():
         if b is not None:
             with open('data/bracket_current.json', 'w') as f:
                 json.dump(b, f, separators=(',', ':'))
+            save_seeds(b)
     print(f'season {season}: {len(t)} D1 teams, {len(g)} games through {g.date.max() if len(g) else "-"}'
           f' ({len(new)} fetched from {start}), {len(sched)} still to play')
 
