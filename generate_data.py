@@ -377,7 +377,9 @@ def champions_and_goat(r, d, kd, ncaa):
 
     champions.json {"NCAA": [{season, final_score, champion, runner_up, final_four: [team, team]}]}, newest
     first; teams as of the final (end of playoffs), title_count / runner_up_count all-time through that
-    season (config.PRE_FINALS holds the finals before the data window).
+    season (config.PRE_FINALS holds the finals before the data window). As DUNCAN's, for the League History
+    lists: both finalists' ratings going into the final (*_pre, the last ratings before it) and the
+    champion's at the end of the regular season (rating_rs, Selection Sunday).
     goat_ps(_o, _d).json: the top config.GOAT_CHAMPS champions at the end of the playoffs, by rating
     (offense, defense).
     goat_rs(_o, _d).json: the top 50 team-seasons at the end of the regular season (Selection Sunday).
@@ -393,6 +395,16 @@ def champions_and_goat(r, d, kd, ncaa):
             out[k] = int(out[k])
         out['conference_champ'] = bool(out['conference_champ'])
         return out
+
+    dates = sorted(by_date)
+
+    def pre_fields(snap, slug):
+        if snap is None or slug not in snap.index:
+            return {}
+        p = snap.loc[slug]
+        return {'rating_pre': round(float(p['rating']), 3), 'rank_pre': int(p['rank']),
+                'rating_o_pre': round(float(p['rating_o']), 3), 'rating_d_pre': round(float(p['rating_d']), 3),
+                'rank_o_pre': int(p['rank_o']), 'rank_d_pre': int(p['rank_d']), 'playoff_record_pre': p['playoff_record']}
 
     entries, titles, runners = [], {}, {}
     for _, c, ru in config.PRE_FINALS:   # finals before the data window: counts are all-time
@@ -417,6 +429,10 @@ def champions_and_goat(r, d, kd, ncaa):
             champ['rs_title_odds'] = float(sel_snap.loc[n['champ'], 'title_odds'])
             champ['rs_title_odds_rank'] = int(sel_snap.loc[n['champ'], 'title_odds_rank'])
         ru = team(snap.loc[n['ru']], n['ru']); ru['runner_up_count'] = runners[n['ru']]
+        pre = by_date.get(max((x for x in dates if x < k['final']), default=None))
+        champ.update(pre_fields(pre, n['champ'])); ru.update(pre_fields(pre, n['ru']))
+        if sel_snap is not None and n['champ'] in sel_snap.index:
+            champ['rating_rs'] = round(float(sel_snap.loc[n['champ'], 'rating']), 3)
         f4 = snap[snap.ncaa_round == 'F4']
         entries.append({'season': int(season), 'final_score': f'{hi}-{lo}', 'champion': champ, 'runner_up': ru,
                         'final_four': [{'team': t, 'display_name': f4.loc[t, 'display_name'], 'conference': f4.loc[t, 'conference']}
