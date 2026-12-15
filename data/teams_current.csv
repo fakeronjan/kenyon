@@ -8,8 +8,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,albany-ny,UAlbany,ameast,AmEast,UAlbany Great Danes,399,True,America East Conference
 2027,vermont,Vermont,ameast,AmEast,Vermont Catamounts,261,True,America East Conference
 2027,njit,NJIT,ameast,AmEast,NJIT Highlanders,2885,True,America East Conference
-2027,charlotte,Charlotte,american,American,Charlotte 49ers,2429,True,American
 2027,wichita-state,Wichita State,american,American,Wichita State Shockers,2724,True,American
+2027,charlotte,Charlotte,american,American,Charlotte 49ers,2429,True,American
 2027,rice,Rice,american,American,Rice Owls,242,True,American
 2027,south-florida,South Florida,american,American,South Florida Bulls,58,True,American
 2027,tulsa,Tulsa,american,American,Tulsa Golden Hurricane,202,True,American
@@ -49,14 +49,14 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,florida-state,Florida State,acc,ACC,Florida State Seminoles,52,True,Atlantic Coast Conference
 2027,wake-forest,Wake Forest,acc,ACC,Wake Forest Demon Deacons,154,True,Atlantic Coast Conference
 2027,north-carolina,North Carolina,acc,ACC,North Carolina Tar Heels,153,True,Atlantic Coast Conference
-2027,louisville,Louisville,acc,ACC,Louisville Cardinals,97,True,Atlantic Coast Conference
 2027,stanford,Stanford,acc,ACC,Stanford Cardinal,24,True,Atlantic Coast Conference
+2027,louisville,Louisville,acc,ACC,Louisville Cardinals,97,True,Atlantic Coast Conference
 2027,georgia-tech,Georgia Tech,acc,ACC,Georgia Tech Yellow Jackets,59,True,Atlantic Coast Conference
 2027,clemson,Clemson,acc,ACC,Clemson Tigers,228,True,Atlantic Coast Conference
 2027,north-florida,North Florida,a-sun,A-Sun,North Florida Ospreys,2454,True,Atlantic Sun Conference
 2027,bellarmine,Bellarmine,a-sun,A-Sun,Bellarmine Knights,91,True,Atlantic Sun Conference
-2027,florida-gulf-coast,Florida Gulf Coast,a-sun,A-Sun,Florida Gulf Coast Eagles,526,True,Atlantic Sun Conference
 2027,queens-nc,Queens University,a-sun,A-Sun,Queens University Royals,2511,True,Atlantic Sun Conference
+2027,florida-gulf-coast,Florida Gulf Coast,a-sun,A-Sun,Florida Gulf Coast Eagles,526,True,Atlantic Sun Conference
 2027,lipscomb,Lipscomb,a-sun,A-Sun,Lipscomb Bisons,288,True,Atlantic Sun Conference
 2027,jacksonville,Jacksonville,a-sun,A-Sun,Jacksonville Dolphins,294,True,Atlantic Sun Conference
 2027,west-florida,West Florida,a-sun,A-Sun,West Florida Argonauts,2697,True,Atlantic Sun Conference
@@ -68,8 +68,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,arizona,Arizona,big-12,Big 12,Arizona Wildcats,12,True,Big 12 Conference
 2027,brigham-young,BYU,big-12,Big 12,BYU Cougars,252,True,Big 12 Conference
 2027,west-virginia,West Virginia,big-12,Big 12,West Virginia Mountaineers,277,True,Big 12 Conference
-2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
 2027,texas-tech,Texas Tech,big-12,Big 12,Texas Tech Red Raiders,2641,True,Big 12 Conference
+2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
 2027,iowa-state,Iowa State,big-12,Big 12,Iowa State Cyclones,66,True,Big 12 Conference
 2027,oklahoma-state,Oklahoma State,big-12,Big 12,Oklahoma State Cowboys,197,True,Big 12 Conference
 2027,baylor,Baylor,big-12,Big 12,Baylor Bears,239,True,Big 12 Conference
@@ -140,9 +140,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,long-beach-state,Long Beach State,big-west,Big West,Long Beach State Beach,299,True,Big West Conference
 2027,north-carolina-wilmington,UNC Wilmington,caa,CAA,UNC Wilmington Seahawks,350,True,CAA
 2027,stony-brook,Stony Brook,caa,CAA,Stony Brook Seawolves,2619,True,CAA
-2027,college-of-charleston,Charleston,caa,CAA,Charleston Cougars,232,True,CAA
 2027,north-carolina-at,North Carolina A&T,caa,CAA,North Carolina A&T Aggies,2448,True,CAA
 2027,towson,Towson,caa,CAA,Towson Tigers,119,True,CAA
+2027,college-of-charleston,Charleston,caa,CAA,Charleston Cougars,232,True,CAA
 2027,william-mary,William & Mary,caa,CAA,William & Mary Tribe,2729,True,CAA
 2027,drexel,Drexel,caa,CAA,Drexel Dragons,2182,True,CAA
 2027,campbell,Campbell,caa,CAA,Campbell Fighting Camels,2097,True,CAA
@@ -237,8 +237,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,nevada-las-vegas,UNLV,mwc,MWC,UNLV Rebels,2439,True,Mountain West Conference
 2027,fairleigh-dickinson,Fairleigh Dickinson,nec,NEC,Fairleigh Dickinson Knights,161,True,NEC
 2027,central-connecticut-state,Central Connecticut,nec,NEC,Central Connecticut Blue Devils,2115,True,NEC
-2027,new-haven,New Haven,nec,NEC,New Haven Chargers,2441,True,NEC
 2027,mercyhurst,Mercyhurst,nec,NEC,Mercyhurst Lakers,2385,True,NEC
+2027,new-haven,New Haven,nec,NEC,New Haven Chargers,2441,True,NEC
 2027,stonehill,Stonehill,nec,NEC,Stonehill Skyhawks,284,True,NEC
 2027,chicago-state,Chicago State,nec,NEC,Chicago State Cougars,2130,True,NEC
 2027,le-moyne,Le Moyne,nec,NEC,Le Moyne Dolphins,2330,True,NEC
@@ -340,8 +340,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,south-alabama,South Alabama,sun-belt,Sun Belt,South Alabama Jaguars,6,True,Sun Belt Conference
 2027,marshall,Marshall,sun-belt,Sun Belt,Marshall Thundering Herd,276,True,Sun Belt Conference
 2027,coastal-carolina,Coastal Carolina,sun-belt,Sun Belt,Coastal Carolina Chanticleers,324,True,Sun Belt Conference
-2027,troy,Troy,sun-belt,Sun Belt,Troy Trojans,2653,True,Sun Belt Conference
 2027,southern-mississippi,Southern Miss,sun-belt,Sun Belt,Southern Miss Golden Eagles,2572,True,Sun Belt Conference
+2027,troy,Troy,sun-belt,Sun Belt,Troy Trojans,2653,True,Sun Belt Conference
 2027,georgia-southern,Georgia Southern,sun-belt,Sun Belt,Georgia Southern Eagles,290,True,Sun Belt Conference
 2027,louisiana-lafayette,Louisiana,sun-belt,Sun Belt,Louisiana Ragin' Cajuns,309,True,Sun Belt Conference
 2027,georgia-state,Georgia State,sun-belt,Sun Belt,Georgia State Panthers,2247,True,Sun Belt Conference
