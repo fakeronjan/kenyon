@@ -10,8 +10,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,njit,NJIT,ameast,AmEast,NJIT Highlanders,2885,True,America East Conference
 2027,charlotte,Charlotte,american,American,Charlotte 49ers,2429,True,American
 2027,wichita-state,Wichita State,american,American,Wichita State Shockers,2724,True,American
-2027,tulsa,Tulsa,american,American,Tulsa Golden Hurricane,202,True,American
 2027,rice,Rice,american,American,Rice Owls,242,True,American
+2027,tulsa,Tulsa,american,American,Tulsa Golden Hurricane,202,True,American
 2027,south-florida,South Florida,american,American,South Florida Bulls,58,True,American
 2027,florida-atlantic,Florida Atlantic,american,American,Florida Atlantic Owls,2226,True,American
 2027,memphis,Memphis,american,American,Memphis Tigers,235,True,American
@@ -319,9 +319,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,southern,Southern,swac,SWAC,Southern Jaguars,2582,True,Southwest Athletic Conference
 2027,bethune-cookman,Bethune-Cookman,swac,SWAC,Bethune-Cookman Wildcats,2065,True,Southwest Athletic Conference
 2027,texas-southern,Texas Southern,swac,SWAC,Texas Southern Tigers,2640,True,Southwest Athletic Conference
+2027,arkansas-pine-bluff,Arkansas-Pine Bluff,swac,SWAC,Arkansas-Pine Bluff Golden Lions,2029,True,Southwest Athletic Conference
 2027,mississippi-valley-state,Mississippi Valley State,swac,SWAC,Mississippi Valley State Delta Devils,2400,True,Southwest Athletic Conference
 2027,alcorn-state,Alcorn State,swac,SWAC,Alcorn State Braves,2016,True,Southwest Athletic Conference
-2027,arkansas-pine-bluff,Arkansas-Pine Bluff,swac,SWAC,Arkansas-Pine Bluff Golden Lions,2029,True,Southwest Athletic Conference
 2027,florida-am,Florida A&M,swac,SWAC,Florida A&M Rattlers,50,True,Southwest Athletic Conference
 2027,south-dakota-state,South Dakota State,summit,Summit,South Dakota State Jackrabbits,2571,True,Summit League
 2027,oral-roberts,Oral Roberts,summit,Summit,Oral Roberts Golden Eagles,198,True,Summit League
