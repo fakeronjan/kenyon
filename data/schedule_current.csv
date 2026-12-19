@@ -59,7 +59,6 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-19,north-carolina-asheville,morehead-state,False,REG,401920969,2026-12-19T21:30Z,
 2027,2026-12-19,central-florida,virginia-tech,True,REG,401920407,2026-12-19T21:30Z,
 2027,2026-12-19,fresno-state,sacramento-state,False,REG,401920353,2026-12-19T21:30Z,
-2027,2026-12-19,south-alabama,old-dominion,False,REG,401911956,2026-12-19T21:30Z,
 2027,2026-12-19,troy,coastal-carolina,False,REG,401911952,2026-12-19T21:30Z,
 2027,2026-12-19,michigan-state,gonzaga,True,REG,401921675,2026-12-19T22:00Z,Acrisure Series
 2027,2026-12-19,incarnate-word,nicholls-state,False,REG,401924995,2026-12-19T22:00Z,
@@ -67,6 +66,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-19,texas-christian,holy-cross,False,REG,401919053,2026-12-19T22:00Z,
 2027,2026-12-19,samford,wofford,False,REG,401911829,2026-12-19T22:00Z,
 2027,2026-12-19,texas-pan-american,stephen-f-austin,False,REG,401925092,2026-12-19T22:30Z,
+2027,2026-12-19,south-alabama,old-dominion,False,REG,401911956,2026-12-19T22:30Z,
 2027,2026-12-19,purdue,colorado,True,REG,401909768,2026-12-19T22:30Z,Indy Classic
 2027,2026-12-19,texas-arlington,north-florida,False,REG,401922228,2026-12-19T23:00Z,
 2027,2026-12-19,texas-am-commerce,southeastern-louisiana,False,REG,401920822,2026-12-19T23:00Z,
