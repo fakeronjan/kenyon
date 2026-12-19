@@ -2469,3 +2469,16 @@ season,date,home,away,home_name,away_name,neutral,home_pts,away_pts,ot,type,sour
 2027,2026-12-18,western-michigan,,Western Michigan Broncos,Great Lakes Christian Crusaders,False,94,50,,REG,espn,401928851,2026-12-19T00:00Z,
 2027,2026-12-18,eastern-kentucky,south-dakota-state,Eastern Kentucky Colonels,South Dakota State Jackrabbits,False,62,69,,REG,espn,401929388,2026-12-19T00:00Z,
 2027,2026-12-18,california-irvine,new-mexico,UC Irvine Anteaters,New Mexico Lobos,False,88,79,,REG,espn,401929626,2026-12-19T03:00Z,
+2027,2026-12-19,syracuse,providence,Syracuse Orange,Providence Friars,True,80,60,,REG,espn,401909540,2026-12-19T17:00Z,Hall of Fame Series - Boston
+2027,2026-12-19,ohio-state,kansas,Ohio State Buckeyes,Kansas Jayhawks,True,82,90,,REG,espn,401909793,2026-12-19T17:00Z,CBS Sports Classic
+2027,2026-12-19,miami-oh,ball-state,Miami (OH) RedHawks,Ball State Cardinals,False,85,54,,REG,espn,401911058,2026-12-19T18:00Z,
+2027,2026-12-19,massachusetts,stonehill,Massachusetts Minutemen,Stonehill Skyhawks,False,69,57,,REG,espn,401911059,2026-12-19T18:00Z,
+2027,2026-12-19,st-bonaventure,mercyhurst,St. Bonaventure Bonnies,Mercyhurst Lakers,False,64,67,,REG,espn,401911268,2026-12-19T17:00Z,
+2027,2026-12-19,citadel,tennessee-tech,The Citadel Bulldogs,Tennessee Tech Golden Eagles,False,57,109,,REG,espn,401911825,2026-12-19T18:00Z,
+2027,2026-12-19,maryland,south-carolina,Maryland Terrapins,South Carolina Gamecocks,True,66,75,,REG,espn,401916301,2026-12-19T18:00Z,
+2027,2026-12-19,south-dakota,chicago-state,South Dakota Coyotes,Chicago State Cougars,False,71,53,,REG,espn,401919741,2026-12-19T17:00Z,
+2027,2026-12-19,northeastern,rhode-island,Northeastern Huskies,Rhode Island Rams,False,76,87,,REG,espn,401920068,2026-12-19T18:00Z,
+2027,2026-12-19,georgetown,seton-hall,Georgetown Hoyas,Seton Hall Pirates,False,66,69,,REG,espn,401920571,2026-12-19T17:00Z,
+2027,2026-12-19,pennsylvania,monmouth,Pennsylvania Quakers,Monmouth Hawks,False,73,59,,REG,espn,401921189,2026-12-19T18:00Z,
+2027,2026-12-19,indiana-state,murray-state,Indiana State Sycamores,Murray State Racers,False,72,99,,REG,espn,401922516,2026-12-19T18:00Z,
+2027,2026-12-19,delaware-state,,Delaware State Hornets,Franklin Pierce Ravens,False,77,68,,REG,espn,401927344,2026-12-19T18:00Z,

@@ -1,17 +1,4 @@
 season,date,home,away,neutral,type,espn_id,start,note
-2027,2026-12-19,ohio-state,kansas,True,REG,401909793,2026-12-19T17:00Z,CBS Sports Classic
-2027,2026-12-19,georgetown,seton-hall,False,REG,401920571,2026-12-19T17:00Z,
-2027,2026-12-19,south-dakota,chicago-state,False,REG,401919741,2026-12-19T17:00Z,
-2027,2026-12-19,st-bonaventure,mercyhurst,False,REG,401911268,2026-12-19T17:00Z,
-2027,2026-12-19,providence,syracuse,True,REG,401909540,2026-12-19T17:00Z,Hall of Fame Series - Boston
-2027,2026-12-19,delaware-state,NON-D1,False,REG,401927344,2026-12-19T18:00Z,
-2027,2026-12-19,indiana-state,murray-state,False,REG,401922516,2026-12-19T18:00Z,
-2027,2026-12-19,pennsylvania,monmouth,False,REG,401921189,2026-12-19T18:00Z,
-2027,2026-12-19,northeastern,rhode-island,False,REG,401920068,2026-12-19T18:00Z,
-2027,2026-12-19,maryland,south-carolina,True,REG,401916301,2026-12-19T18:00Z,
-2027,2026-12-19,citadel,tennessee-tech,False,REG,401911825,2026-12-19T18:00Z,
-2027,2026-12-19,massachusetts,stonehill,False,REG,401911059,2026-12-19T18:00Z,
-2027,2026-12-19,miami-oh,ball-state,False,REG,401911058,2026-12-19T18:00Z,
 2027,2026-12-19,louisville,eastern-michigan,False,REG,401918954,2026-12-19T18:30Z,
 2027,2026-12-19,ipfw,NON-D1,False,REG,401928820,2026-12-19T19:00Z,
 2027,2026-12-19,temple,wright-state,False,REG,401925861,2026-12-19T19:00Z,
@@ -28,7 +15,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-19,akron,bowling-green-state,False,REG,401911056,2026-12-19T19:00Z,
 2027,2026-12-19,texas-state,texas-southern,False,REG,401929203,2026-12-19T19:30Z,
 2027,2026-12-19,penn-state,lafayette,False,REG,401917174,2026-12-19T19:30Z,
-2027,2026-12-19,kentucky,north-carolina,True,REG,401912714,2026-12-19T19:30Z,CBS Sports Classic
+2027,2026-12-19,north-carolina,kentucky,True,REG,401912714,2026-12-19T19:45Z,CBS Sports Classic
 2027,2026-12-19,tennessee-martin,NON-D1,False,REG,401926738,2026-12-19T20:00Z,
 2027,2026-12-19,longwood,morgan-state,False,REG,401922052,2026-12-19T20:00Z,
 2027,2026-12-19,denver,rice,False,REG,401921102,2026-12-19T20:00Z,
@@ -38,10 +25,10 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-19,austin-peay,bellarmine,False,REG,401917957,2026-12-19T20:00Z,
 2027,2026-12-19,southern-mississippi,james-madison,False,REG,401911954,2026-12-19T20:00Z,
 2027,2026-12-19,arkansas-state,georgia-southern,False,REG,401911953,2026-12-19T20:00Z,
-2027,2026-12-19,georgia-tech,butler,True,REG,401902286,2026-12-19T20:00Z,Indy Classic
+2027,2026-12-19,butler,georgia-tech,True,REG,401902286,2026-12-19T20:00Z,Indy Classic
 2027,2026-12-19,tennessee-state,alabama-am,False,REG,401920768,2026-12-19T20:30Z,
-2027,2026-12-19,george-mason,towson,True,REG,401920081,2026-12-19T20:30Z,
-2027,2026-12-19,nevada-las-vegas,southern-methodist,True,REG,401918975,2026-12-19T20:30Z,Hall of Fame Series - Phoenix
+2027,2026-12-19,towson,george-mason,True,REG,401920081,2026-12-19T20:30Z,
+2027,2026-12-19,nevada-las-vegas,southern-methodist,True,REG,401918975,2026-12-19T20:30Z,Desert Diamond Hall of Fame Series - Phoenix
 2027,2026-12-19,wake-forest,west-virginia,True,REG,401909735,2026-12-19T20:45Z,Rocket Money Holiday Hoopfest
 2027,2026-12-19,yale,NON-D1,False,REG,401924748,2026-12-19T21:00Z,
 2027,2026-12-19,drexel,albany-ny,False,REG,401923320,2026-12-19T21:00Z,
@@ -539,6 +526,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2027-01-02,appalachian-state,south-alabama,False,REG,401911964,2027-01-02T18:00Z,
 2027,2027-01-02,western-carolina,virginia-military-institute,False,REG,401911843,2027-01-02T18:00Z,
 2027,2027-01-02,citadel,chattanooga,False,REG,401911839,2027-01-02T18:00Z,
+2027,2027-01-02,massachusetts,ball-state,False,REG,401911069,2027-01-02T18:00Z,
 2027,2027-01-02,kansas,west-virginia,False,REG,401922776,2027-01-02T18:30Z,
 2027,2027-01-02,tennessee,vanderbilt,False,REG,401902309,2027-01-02T19:00Z,
 2027,2027-01-02,indiana,southern-california,False,REG,401921782,2027-01-02T19:00Z,
@@ -566,7 +554,6 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2027-01-02,akron,western-michigan,False,REG,401911072,2027-01-02T19:00Z,
 2027,2027-01-02,miami-oh,eastern-michigan,False,REG,401911071,2027-01-02T19:00Z,
 2027,2027-01-02,kent-state,buffalo,False,REG,401911070,2027-01-02T19:00Z,
-2027,2027-01-02,massachusetts,ball-state,False,REG,401911069,2027-01-02T19:00Z,
 2027,2027-01-02,kennesaw-state,middle-tennessee,False,REG,401905610,2027-01-02T19:00Z,
 2027,2027-01-02,william-mary,elon,False,REG,401905221,2027-01-02T19:00Z,
 2027,2027-01-02,hampton,drexel,False,REG,401905218,2027-01-02T19:00Z,
