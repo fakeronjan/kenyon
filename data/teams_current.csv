@@ -16,13 +16,13 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,south-florida,South Florida,american,American,South Florida Bulls,58,True,American
 2027,florida-atlantic,Florida Atlantic,american,American,Florida Atlantic Owls,2226,True,American
 2027,memphis,Memphis,american,American,Memphis Tigers,235,True,American
-2027,temple,Temple,american,American,Temple Owls,218,True,American
 2027,tulane,Tulane,american,American,Tulane Green Wave,2655,True,American
+2027,temple,Temple,american,American,Temple Owls,218,True,American
 2027,alabama-birmingham,UAB,american,American,UAB Blazers,5,True,American
-2027,east-carolina,East Carolina,american,American,East Carolina Pirates,151,True,American
 2027,texas-san-antonio,UTSA,american,American,UTSA Roadrunners,2636,True,American
-2027,fordham,Fordham,a-10,A-10,Fordham Rams,2230,True,Atlantic 10 Conference
+2027,east-carolina,East Carolina,american,American,East Carolina Pirates,151,True,American
 2027,davidson,Davidson,a-10,A-10,Davidson Wildcats,2166,True,Atlantic 10 Conference
+2027,fordham,Fordham,a-10,A-10,Fordham Rams,2230,True,Atlantic 10 Conference
 2027,george-washington,George Washington,a-10,A-10,George Washington Revolutionaries,45,True,Atlantic 10 Conference
 2027,george-mason,George Mason,a-10,A-10,George Mason Patriots,2244,True,Atlantic 10 Conference
 2027,rhode-island,Rhode Island,a-10,A-10,Rhode Island Rams,227,True,Atlantic 10 Conference
@@ -31,9 +31,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,st-bonaventure,St. Bonaventure,a-10,A-10,St. Bonaventure Bonnies,179,True,Atlantic 10 Conference
 2027,duquesne,Duquesne,a-10,A-10,Duquesne Dukes,2184,True,Atlantic 10 Conference
 2027,loyola-il,Loyola Chicago,a-10,A-10,Loyola Chicago Ramblers,2350,True,Atlantic 10 Conference
-2027,richmond,Richmond,a-10,A-10,Richmond Spiders,257,True,Atlantic 10 Conference
 2027,saint-louis,Saint Louis,a-10,A-10,Saint Louis Billikens,139,True,Atlantic 10 Conference
 2027,la-salle,La Salle,a-10,A-10,La Salle Explorers,2325,True,Atlantic 10 Conference
+2027,richmond,Richmond,a-10,A-10,Richmond Spiders,257,True,Atlantic 10 Conference
 2027,dayton,Dayton,a-10,A-10,Dayton Flyers,2168,True,Atlantic 10 Conference
 2027,pittsburgh,Pittsburgh,acc,ACC,Pittsburgh Panthers,221,True,Atlantic Coast Conference
 2027,virginia,Virginia,acc,ACC,Virginia Cavaliers,258,True,Atlantic Coast Conference
@@ -49,8 +49,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,virginia-tech,Virginia Tech,acc,ACC,Virginia Tech Hokies,259,True,Atlantic Coast Conference
 2027,wake-forest,Wake Forest,acc,ACC,Wake Forest Demon Deacons,154,True,Atlantic Coast Conference
 2027,north-carolina,North Carolina,acc,ACC,North Carolina Tar Heels,153,True,Atlantic Coast Conference
-2027,louisville,Louisville,acc,ACC,Louisville Cardinals,97,True,Atlantic Coast Conference
 2027,stanford,Stanford,acc,ACC,Stanford Cardinal,24,True,Atlantic Coast Conference
+2027,louisville,Louisville,acc,ACC,Louisville Cardinals,97,True,Atlantic Coast Conference
 2027,georgia-tech,Georgia Tech,acc,ACC,Georgia Tech Yellow Jackets,59,True,Atlantic Coast Conference
 2027,clemson,Clemson,acc,ACC,Clemson Tigers,228,True,Atlantic Coast Conference
 2027,north-florida,North Florida,a-sun,A-Sun,North Florida Ospreys,2454,True,Atlantic Sun Conference
@@ -69,9 +69,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,texas-christian,TCU,big-12,Big 12,TCU Horned Frogs,2628,True,Big 12 Conference
 2027,arizona,Arizona,big-12,Big 12,Arizona Wildcats,12,True,Big 12 Conference
 2027,texas-tech,Texas Tech,big-12,Big 12,Texas Tech Red Raiders,2641,True,Big 12 Conference
+2027,iowa-state,Iowa State,big-12,Big 12,Iowa State Cyclones,66,True,Big 12 Conference
 2027,oklahoma-state,Oklahoma State,big-12,Big 12,Oklahoma State Cowboys,197,True,Big 12 Conference
 2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
-2027,iowa-state,Iowa State,big-12,Big 12,Iowa State Cyclones,66,True,Big 12 Conference
 2027,baylor,Baylor,big-12,Big 12,Baylor Bears,239,True,Big 12 Conference
 2027,central-florida,UCF,big-12,Big 12,UCF Knights,2116,True,Big 12 Conference
 2027,colorado,Colorado,big-12,Big 12,Colorado Buffaloes,38,True,Big 12 Conference
@@ -97,8 +97,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,weber-state,Weber State,big-sky,Big Sky,Weber State Wildcats,2692,True,Big Sky Conference
 2027,montana,Montana,big-sky,Big Sky,Montana Grizzlies,149,True,Big Sky Conference
 2027,portland-state,Portland State,big-sky,Big Sky,Portland State Vikings,2502,True,Big Sky Conference
-2027,northern-colorado,Northern Colorado,big-sky,Big Sky,Northern Colorado Bears,2458,True,Big Sky Conference
 2027,dixie-state,Utah Tech,big-sky,Big Sky,Utah Tech Trailblazers,3101,True,Big Sky Conference
+2027,northern-colorado,Northern Colorado,big-sky,Big Sky,Northern Colorado Bears,2458,True,Big Sky Conference
 2027,high-point,High Point,big-south,Big South,High Point Panthers,2272,True,Big South Conference
 2027,longwood,Longwood,big-south,Big South,Longwood Lancers,2344,True,Big South Conference
 2027,charleston-southern,Charleston Southern,big-south,Big South,Charleston Southern Buccaneers,2127,True,Big South Conference
@@ -142,11 +142,11 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,stony-brook,Stony Brook,caa,CAA,Stony Brook Seawolves,2619,True,CAA
 2027,towson,Towson,caa,CAA,Towson Tigers,119,True,CAA
 2027,college-of-charleston,Charleston,caa,CAA,Charleston Cougars,232,True,CAA
-2027,north-carolina-at,North Carolina A&T,caa,CAA,North Carolina A&T Aggies,2448,True,CAA
 2027,william-mary,William & Mary,caa,CAA,William & Mary Tribe,2729,True,CAA
+2027,north-carolina-at,North Carolina A&T,caa,CAA,North Carolina A&T Aggies,2448,True,CAA
 2027,elon,Elon,caa,CAA,Elon Phoenix,2210,True,CAA
-2027,drexel,Drexel,caa,CAA,Drexel Dragons,2182,True,CAA
 2027,campbell,Campbell,caa,CAA,Campbell Fighting Camels,2097,True,CAA
+2027,drexel,Drexel,caa,CAA,Drexel Dragons,2182,True,CAA
 2027,northeastern,Northeastern,caa,CAA,Northeastern Huskies,111,True,CAA
 2027,hofstra,Hofstra,caa,CAA,Hofstra Pride,2275,True,CAA
 2027,hampton,Hampton,caa,CAA,Hampton Pirates,2261,True,CAA
@@ -209,8 +209,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,howard,Howard,meac,MEAC,Howard Bison,47,True,Mid-Eastern Athletic Conference
 2027,delaware-state,Delaware State,meac,MEAC,Delaware State Hornets,2169,True,Mid-Eastern Athletic Conference
 2027,morgan-state,Morgan State,meac,MEAC,Morgan State Bears,2415,True,Mid-Eastern Athletic Conference
-2027,south-carolina-state,South Carolina State,meac,MEAC,South Carolina State Bulldogs,2569,True,Mid-Eastern Athletic Conference
 2027,norfolk-state,Norfolk State,meac,MEAC,Norfolk State Spartans,2450,True,Mid-Eastern Athletic Conference
+2027,south-carolina-state,South Carolina State,meac,MEAC,South Carolina State Bulldogs,2569,True,Mid-Eastern Athletic Conference
 2027,coppin-state,Coppin State,meac,MEAC,Coppin State Eagles,2154,True,Mid-Eastern Athletic Conference
 2027,north-carolina-central,North Carolina Central,meac,MEAC,North Carolina Central Eagles,2428,True,Mid-Eastern Athletic Conference
 2027,maryland-eastern-shore,Maryland Eastern Shore,meac,MEAC,Maryland Eastern Shore Hawks,2379,True,Mid-Eastern Athletic Conference
@@ -218,30 +218,30 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,evansville,Evansville,mvc,MVC,Evansville Purple Aces,339,True,Missouri Valley Conference
 2027,illinois-state,Illinois State,mvc,MVC,Illinois State Redbirds,2287,True,Missouri Valley Conference
 2027,indiana-state,Indiana State,mvc,MVC,Indiana State Sycamores,282,True,Missouri Valley Conference
-2027,belmont,Belmont,mvc,MVC,Belmont Bruins,2057,True,Missouri Valley Conference
-2027,southern-illinois,Southern Illinois,mvc,MVC,Southern Illinois Salukis,79,True,Missouri Valley Conference
 2027,northern-iowa,Northern Iowa,mvc,MVC,Northern Iowa Panthers,2460,True,Missouri Valley Conference
 2027,bradley,Bradley,mvc,MVC,Bradley Braves,71,True,Missouri Valley Conference
 2027,murray-state,Murray State,mvc,MVC,Murray State Racers,93,True,Missouri Valley Conference
+2027,belmont,Belmont,mvc,MVC,Belmont Bruins,2057,True,Missouri Valley Conference
+2027,southern-illinois,Southern Illinois,mvc,MVC,Southern Illinois Salukis,79,True,Missouri Valley Conference
 2027,drake,Drake,mvc,MVC,Drake Bulldogs,2181,True,Missouri Valley Conference
 2027,illinois-chicago,UIC,mvc,MVC,UIC Flames,82,True,Missouri Valley Conference
 2027,grand-canyon,Grand Canyon,mwc,MWC,Grand Canyon Lopes,2253,True,Mountain West Conference
 2027,nevada,Nevada,mwc,MWC,Nevada Wolf Pack,2440,True,Mountain West Conference
-2027,new-mexico,New Mexico,mwc,MWC,New Mexico Lobos,167,True,Mountain West Conference
 2027,wyoming,Wyoming,mwc,MWC,Wyoming Cowboys,2751,True,Mountain West Conference
+2027,new-mexico,New Mexico,mwc,MWC,New Mexico Lobos,167,True,Mountain West Conference
 2027,hawaii,Hawai'i,mwc,MWC,Hawai'i Rainbow Warriors,62,True,Mountain West Conference
 2027,texas-el-paso,UTEP,mwc,MWC,UTEP Miners,2638,True,Mountain West Conference
 2027,california-davis,UC Davis,mwc,MWC,UC Davis Aggies,302,True,Mountain West Conference
-2027,san-jose-state,San José State,mwc,MWC,San José State Spartans,23,True,Mountain West Conference
 2027,air-force,Air Force,mwc,MWC,Air Force Falcons,2005,True,Mountain West Conference
+2027,san-jose-state,San José State,mwc,MWC,San José State Spartans,23,True,Mountain West Conference
 2027,nevada-las-vegas,UNLV,mwc,MWC,UNLV Rebels,2439,True,Mountain West Conference
 2027,fairleigh-dickinson,Fairleigh Dickinson,nec,NEC,Fairleigh Dickinson Knights,161,True,NEC
 2027,central-connecticut-state,Central Connecticut,nec,NEC,Central Connecticut Blue Devils,2115,True,NEC
-2027,new-haven,New Haven,nec,NEC,New Haven Chargers,2441,True,NEC
 2027,stonehill,Stonehill,nec,NEC,Stonehill Skyhawks,284,True,NEC
 2027,mercyhurst,Mercyhurst,nec,NEC,Mercyhurst Lakers,2385,True,NEC
-2027,chicago-state,Chicago State,nec,NEC,Chicago State Cougars,2130,True,NEC
+2027,new-haven,New Haven,nec,NEC,New Haven Chargers,2441,True,NEC
 2027,le-moyne,Le Moyne,nec,NEC,Le Moyne Dolphins,2330,True,NEC
+2027,chicago-state,Chicago State,nec,NEC,Chicago State Cougars,2130,True,NEC
 2027,wagner,Wagner,nec,NEC,Wagner Seahawks,2681,True,NEC
 2027,long-island-university,Long Island University,nec,NEC,Long Island University Sharks,112358,True,NEC
 2027,western-illinois,Western Illinois,ovc,OVC,Western Illinois Leathernecks,2710,True,Ohio Valley Conference
@@ -258,9 +258,9 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,texas-state,Texas State,pac-12,Pac-12,Texas State Bobcats,326,True,Pac-12 Conference
 2027,san-diego-state,San Diego State,pac-12,Pac-12,San Diego State Aztecs,21,True,Pac-12 Conference
 2027,boise-state,Boise State,pac-12,Pac-12,Boise State Broncos,68,True,Pac-12 Conference
-2027,colorado-state,Colorado State,pac-12,Pac-12,Colorado State Rams,36,True,Pac-12 Conference
 2027,fresno-state,Fresno State,pac-12,Pac-12,Fresno State Bulldogs,278,True,Pac-12 Conference
 2027,gonzaga,Gonzaga,pac-12,Pac-12,Gonzaga Bulldogs,2250,True,Pac-12 Conference
+2027,colorado-state,Colorado State,pac-12,Pac-12,Colorado State Rams,36,True,Pac-12 Conference
 2027,washington-state,Washington State,pac-12,Pac-12,Washington State Cougars,265,True,Pac-12 Conference
 2027,boston-university,Boston University,patriot,Patriot,Boston University Terriers,104,True,Patriot League
 2027,lehigh,Lehigh,patriot,Patriot,Lehigh Mountain Hawks,2329,True,Patriot League
@@ -313,8 +313,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,southeastern-louisiana,SE Louisiana,southland,Southland,SE Louisiana Lions,2545,True,Southland Conference
 2027,alabama-am,Alabama A&M,swac,SWAC,Alabama A&M Bulldogs,2010,True,Southwest Athletic Conference
 2027,grambling,Grambling,swac,SWAC,Grambling Tigers,2755,True,Southwest Athletic Conference
-2027,alabama-state,Alabama State,swac,SWAC,Alabama State Hornets,2011,True,Southwest Athletic Conference
 2027,prairie-view,Prairie View A&M,swac,SWAC,Prairie View A&M Panthers,2504,True,Southwest Athletic Conference
+2027,alabama-state,Alabama State,swac,SWAC,Alabama State Hornets,2011,True,Southwest Athletic Conference
 2027,jackson-state,Jackson State,swac,SWAC,Jackson State Tigers,2296,True,Southwest Athletic Conference
 2027,southern,Southern,swac,SWAC,Southern Jaguars,2582,True,Southwest Athletic Conference
 2027,arkansas-pine-bluff,Arkansas-Pine Bluff,swac,SWAC,Arkansas-Pine Bluff Golden Lions,2029,True,Southwest Athletic Conference
@@ -349,8 +349,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,tarleton-state,Tarleton State,uac,UAC,Tarleton State Texans,2627,True,United Athletic Conference
 2027,abilene-christian,Abilene Christian,uac,UAC,Abilene Christian Wildcats,2000,True,United Athletic Conference
 2027,texas-arlington,UT Arlington,uac,UAC,UT Arlington Mavericks,250,True,United Athletic Conference
-2027,eastern-kentucky,Eastern Kentucky,uac,UAC,Eastern Kentucky Colonels,2198,True,United Athletic Conference
 2027,north-alabama,North Alabama,uac,UAC,North Alabama Lions,2453,True,United Athletic Conference
+2027,eastern-kentucky,Eastern Kentucky,uac,UAC,Eastern Kentucky Colonels,2198,True,United Athletic Conference
 2027,arkansas-little-rock,Little Rock,uac,UAC,Little Rock Trojans,2031,True,United Athletic Conference
 2027,austin-peay,Austin Peay,uac,UAC,Austin Peay Governors,2046,True,United Athletic Conference
 2027,west-georgia,West Georgia,uac,UAC,West Georgia Wolves,2698,True,United Athletic Conference
