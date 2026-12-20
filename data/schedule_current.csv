@@ -1,13 +1,5 @@
 season,date,home,away,neutral,type,espn_id,start,note
-2027,2026-12-20,mount-st-marys,NON-D1,False,REG,401920928,2026-12-20T17:00Z,
-2027,2026-12-20,colgate,siena,False,REG,401920779,2026-12-20T17:00Z,
-2027,2026-12-20,rutgers,army,False,REG,401912237,2026-12-20T17:00Z,
-2027,2026-12-20,boston-college,new-haven,False,REG,401909560,2026-12-20T17:00Z,
-2027,2026-12-20,florida-state,houston,True,REG,401909703,2026-12-20T18:00Z,Jacksonville Hoops Showdown
-2027,2026-12-20,massachusetts-lowell,boston-university,False,REG,401923404,2026-12-20T18:00Z,
-2027,2026-12-20,new-hampshire,manhattan,False,REG,401923313,2026-12-20T18:00Z,
-2027,2026-12-20,bryant,delaware,False,REG,401920910,2026-12-20T18:00Z,
-2027,2026-12-20,oklahoma-state,northwestern,True,REG,401919045,2026-12-20T18:00Z,Tulsa Hoops Showdown
+2027,2026-12-20,virginia,connecticut,True,REG,401920433,2026-12-20T20:00Z,
 2027,2026-12-20,florida-international,lehigh,False,REG,401926760,2026-12-20T19:00Z,
 2027,2026-12-20,duquesne,niagara,False,REG,401924848,2026-12-20T19:00Z,
 2027,2026-12-20,north-dakota-state,idaho-state,False,REG,401922026,2026-12-20T19:00Z,
@@ -17,7 +9,6 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-20,minnesota,alcorn-state,False,REG,401916311,2026-12-20T19:00Z,
 2027,2026-12-20,fordham,central-connecticut-state,False,REG,401911207,2026-12-20T19:00Z,
 2027,2026-12-20,georgia,gardner-webb,False,REG,401906789,2026-12-20T19:00Z,
-2027,2026-12-20,virginia,connecticut,True,REG,401920433,2026-12-20T20:00Z,
 2027,2026-12-20,middle-tennessee,NON-D1,False,REG,401926014,2026-12-20T20:00Z,
 2027,2026-12-20,california,southern,False,REG,401918062,2026-12-20T20:00Z,
 2027,2026-12-20,saint-louis,jackson-state,False,REG,401911259,2026-12-20T20:00Z,
@@ -449,7 +440,6 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2027-01-02,appalachian-state,south-alabama,False,REG,401911964,2027-01-02T18:00Z,
 2027,2027-01-02,western-carolina,virginia-military-institute,False,REG,401911843,2027-01-02T18:00Z,
 2027,2027-01-02,citadel,chattanooga,False,REG,401911839,2027-01-02T18:00Z,
-2027,2027-01-02,massachusetts,ball-state,False,REG,401911069,2027-01-02T18:00Z,
 2027,2027-01-02,kansas,west-virginia,False,REG,401922776,2027-01-02T18:30Z,
 2027,2027-01-02,tennessee,vanderbilt,False,REG,401902309,2027-01-02T19:00Z,
 2027,2027-01-02,indiana,southern-california,False,REG,401921782,2027-01-02T19:00Z,
@@ -477,6 +467,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2027-01-02,akron,western-michigan,False,REG,401911072,2027-01-02T19:00Z,
 2027,2027-01-02,miami-oh,eastern-michigan,False,REG,401911071,2027-01-02T19:00Z,
 2027,2027-01-02,kent-state,buffalo,False,REG,401911070,2027-01-02T19:00Z,
+2027,2027-01-02,massachusetts,ball-state,False,REG,401911069,2027-01-02T19:00Z,
 2027,2027-01-02,kennesaw-state,middle-tennessee,False,REG,401905610,2027-01-02T19:00Z,
 2027,2027-01-02,william-mary,elon,False,REG,401905221,2027-01-02T19:00Z,
 2027,2027-01-02,hampton,drexel,False,REG,401905218,2027-01-02T19:00Z,
