@@ -1,32 +1,4 @@
 season,date,home,away,neutral,type,espn_id,start,note
-2027,2026-12-20,virginia,connecticut,True,REG,401920433,2026-12-20T20:00Z,
-2027,2026-12-20,florida-international,lehigh,False,REG,401926760,2026-12-20T19:00Z,
-2027,2026-12-20,duquesne,niagara,False,REG,401924848,2026-12-20T19:00Z,
-2027,2026-12-20,north-dakota-state,idaho-state,False,REG,401922026,2026-12-20T19:00Z,
-2027,2026-12-20,youngstown-state,NON-D1,False,REG,401920756,2026-12-20T19:00Z,
-2027,2026-12-20,robert-morris,vermont,False,REG,401920699,2026-12-20T19:00Z,
-2027,2026-12-20,dartmouth,sacred-heart,False,REG,401920243,2026-12-20T19:00Z,
-2027,2026-12-20,minnesota,alcorn-state,False,REG,401916311,2026-12-20T19:00Z,
-2027,2026-12-20,fordham,central-connecticut-state,False,REG,401911207,2026-12-20T19:00Z,
-2027,2026-12-20,georgia,gardner-webb,False,REG,401906789,2026-12-20T19:00Z,
-2027,2026-12-20,middle-tennessee,NON-D1,False,REG,401926014,2026-12-20T20:00Z,
-2027,2026-12-20,california,southern,False,REG,401918062,2026-12-20T20:00Z,
-2027,2026-12-20,saint-louis,jackson-state,False,REG,401911259,2026-12-20T20:00Z,
-2027,2026-12-20,nebraska,fairleigh-dickinson,False,REG,401919766,2026-12-20T21:00Z,
-2027,2026-12-20,tennessee,marist,False,REG,401906858,2026-12-20T21:00Z,
-2027,2026-12-20,northern-colorado,NON-D1,False,REG,401925891,2026-12-20T21:00Z,
-2027,2026-12-20,north-texas,bethune-cookman,False,REG,401925835,2026-12-20T21:00Z,
-2027,2026-12-20,harvard,northern-kentucky,False,REG,401920360,2026-12-20T21:00Z,
-2027,2026-12-20,oregon,portland-state,False,REG,401925920,2026-12-20T21:30Z,
-2027,2026-12-20,cal-state-fullerton,dixie-state,False,REG,401920163,2026-12-20T22:00Z,
-2027,2026-12-20,montana-state,north-dakota,False,REG,401925884,2026-12-20T23:00Z,
-2027,2026-12-20,florida-atlantic,colorado-state,True,REG,401923266,2026-12-20T23:00Z,Texas Legends Classic
-2027,2026-12-20,kent-state,nebraska-omaha,True,REG,401929397,2026-12-21T00:00Z,Sun Bowl Invitational
-2027,2026-12-20,arizona-state,san-diego,False,REG,401917582,2026-12-21T00:00Z,
-2027,2026-12-20,missouri,illinois,True,REG,401913533,2026-12-21T00:30Z,
-2027,2026-12-20,loyola-il,nevada,True,REG,401911236,2026-12-21T01:30Z,Texas Legends Classic
-2027,2026-12-20,texas-el-paso,howard,False,REG,401930158,2026-12-21T02:00Z,Sun Bowl Invitational
-2027,2026-12-20,hawaii,california-irvine,False,REG,401929008,2026-12-21T03:00Z,
 2027,2026-12-21,massachusetts,NON-D1,False,REG,401911060,2026-12-21T16:00Z,
 2027,2026-12-21,north-carolina-greensboro,NON-D1,False,REG,401926185,2026-12-21T17:00Z,
 2027,2026-12-21,winthrop,NON-D1,False,REG,401925715,2026-12-21T17:00Z,
@@ -59,6 +31,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-21,duke,texas-tech,True,REG,401909692,2026-12-22T00:00Z,
 2027,2026-12-21,florida,florida-am,False,REG,401906777,2026-12-22T00:00Z,
 2027,2026-12-21,west-virginia,south-carolina-state,False,REG,401921771,2026-12-22T00:00Z,
+2027,2026-12-21,nebraska-omaha,howard,True,REG,401932058,2026-12-22T00:00Z,Sun Bowl Invitational - Consolation
 2027,2026-12-21,kennesaw-state,NON-D1,False,REG,401926791,2026-12-22T00:00Z,
 2027,2026-12-21,hofstra,bucknell,False,REG,401924943,2026-12-22T00:00Z,
 2027,2026-12-21,pepperdine,quinnipiac,False,REG,401924863,2026-12-22T00:00Z,
@@ -87,6 +60,7 @@ season,date,home,away,neutral,type,espn_id,start,note
 2027,2026-12-21,kansas-state,lindenwood,False,REG,401909805,2026-12-22T01:00Z,
 2027,2026-12-21,new-mexico-state,NON-D1,False,REG,401942284,2026-12-22T01:30Z,
 2027,2026-12-21,arizona,northern-illinois,False,REG,401909748,2026-12-22T02:00Z,
+2027,2026-12-21,texas-el-paso,kent-state,False,REG,401932059,2026-12-22T02:00Z,Sun Bowl Invitational - Championship
 2027,2026-12-21,illinois-state,belmont,False,REG,401922517,2026-12-22T02:00Z,
 2027,2026-12-21,montana,NON-D1,False,REG,401922036,2026-12-22T02:00Z,
 2027,2026-12-22,southeast-missouri-state,NON-D1,False,REG,401926156,2026-12-22T17:00Z,
