@@ -1,6 +1,4 @@
 season,date,home,away,neutral,type,espn_id,start,note
-2027,2026-12-23,wagner,njit,False,REG,401920874,2026-12-23T18:00Z,
-2027,2026-12-23,robert-morris,ohio,False,REG,401928827,2026-12-23T19:00Z,
 2027,2026-12-23,connecticut,georgetown,False,REG,401920578,2026-12-23T20:00Z,
 2027,2026-12-23,boise-state,new-mexico,True,REG,401929173,2026-12-23T20:30Z,
 2027,2026-12-23,butler,marquette,False,REG,401920576,2026-12-23T23:00Z,
