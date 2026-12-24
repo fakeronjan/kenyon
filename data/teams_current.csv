@@ -68,24 +68,24 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,texas-christian,TCU,big-12,Big 12,TCU Horned Frogs,2628,True,Big 12 Conference
 2027,arizona,Arizona,big-12,Big 12,Arizona Wildcats,12,True,Big 12 Conference
 2027,brigham-young,BYU,big-12,Big 12,BYU Cougars,252,True,Big 12 Conference
+2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
 2027,iowa-state,Iowa State,big-12,Big 12,Iowa State Cyclones,66,True,Big 12 Conference
 2027,oklahoma-state,Oklahoma State,big-12,Big 12,Oklahoma State Cowboys,197,True,Big 12 Conference
-2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
 2027,baylor,Baylor,big-12,Big 12,Baylor Bears,239,True,Big 12 Conference
 2027,texas-tech,Texas Tech,big-12,Big 12,Texas Tech Red Raiders,2641,True,Big 12 Conference
 2027,central-florida,UCF,big-12,Big 12,UCF Knights,2116,True,Big 12 Conference
 2027,colorado,Colorado,big-12,Big 12,Colorado Buffaloes,38,True,Big 12 Conference
 2027,kansas-state,Kansas State,big-12,Big 12,Kansas State Wildcats,2306,True,Big 12 Conference
 2027,utah,Utah,big-12,Big 12,Utah Utes,254,True,Big 12 Conference
-2027,depaul,DePaul,big-east,Big East,DePaul Blue Demons,305,True,Big East Conference
 2027,georgetown,Georgetown,big-east,Big East,Georgetown Hoyas,46,True,Big East Conference
 2027,butler,Butler,big-east,Big East,Butler Bulldogs,2086,True,Big East Conference
+2027,depaul,DePaul,big-east,Big East,DePaul Blue Demons,305,True,Big East Conference
+2027,seton-hall,Seton Hall,big-east,Big East,Seton Hall Pirates,2550,True,Big East Conference
 2027,xavier,Xavier,big-east,Big East,Xavier Musketeers,2752,True,Big East Conference
 2027,creighton,Creighton,big-east,Big East,Creighton Bluejays,156,True,Big East Conference
 2027,villanova,Villanova,big-east,Big East,Villanova Wildcats,222,True,Big East Conference
-2027,connecticut,UConn,big-east,Big East,UConn Huskies,41,True,Big East Conference
 2027,providence,Providence,big-east,Big East,Providence Friars,2507,True,Big East Conference
-2027,seton-hall,Seton Hall,big-east,Big East,Seton Hall Pirates,2550,True,Big East Conference
+2027,connecticut,UConn,big-east,Big East,UConn Huskies,41,True,Big East Conference
 2027,st-johns-ny,St. John's,big-east,Big East,St. John's Red Storm,2599,True,Big East Conference
 2027,marquette,Marquette,big-east,Big East,Marquette Golden Eagles,269,True,Big East Conference
 2027,idaho,Idaho,big-sky,Big Sky,Idaho Vandals,70,True,Big Sky Conference
@@ -253,8 +253,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,southern-indiana,Southern Indiana,ovc,OVC,Southern Indiana Screaming Eagles,88,True,Ohio Valley Conference
 2027,eastern-illinois,Eastern Illinois,ovc,OVC,Eastern Illinois Panthers,2197,True,Ohio Valley Conference
 2027,tennessee-state,Tennessee State,ovc,OVC,Tennessee State Tigers,2634,True,Ohio Valley Conference
-2027,oregon-state,Oregon State,pac-12,Pac-12,Oregon State Beavers,204,True,Pac-12 Conference
 2027,texas-state,Texas State,pac-12,Pac-12,Texas State Bobcats,326,True,Pac-12 Conference
+2027,oregon-state,Oregon State,pac-12,Pac-12,Oregon State Beavers,204,True,Pac-12 Conference
 2027,utah-state,Utah State,pac-12,Pac-12,Utah State Aggies,328,True,Pac-12 Conference
 2027,san-diego-state,San Diego State,pac-12,Pac-12,San Diego State Aztecs,21,True,Pac-12 Conference
 2027,boise-state,Boise State,pac-12,Pac-12,Boise State Broncos,68,True,Pac-12 Conference
