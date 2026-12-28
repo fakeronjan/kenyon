@@ -23,8 +23,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,east-carolina,East Carolina,american,American,East Carolina Pirates,151,True,American
 2027,davidson,Davidson,a-10,A-10,Davidson Wildcats,2166,True,Atlantic 10 Conference
 2027,fordham,Fordham,a-10,A-10,Fordham Rams,2230,True,Atlantic 10 Conference
-2027,george-washington,George Washington,a-10,A-10,George Washington Revolutionaries,45,True,Atlantic 10 Conference
 2027,george-mason,George Mason,a-10,A-10,George Mason Patriots,2244,True,Atlantic 10 Conference
+2027,george-washington,George Washington,a-10,A-10,George Washington Revolutionaries,45,True,Atlantic 10 Conference
 2027,rhode-island,Rhode Island,a-10,A-10,Rhode Island Rams,227,True,Atlantic 10 Conference
 2027,saint-josephs,Saint Joseph's,a-10,A-10,Saint Joseph's Hawks,2603,True,Atlantic 10 Conference
 2027,virginia-commonwealth,VCU,a-10,A-10,VCU Rams,2670,True,Atlantic 10 Conference
@@ -49,8 +49,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,north-carolina-state,NC State,acc,ACC,NC State Wolfpack,152,True,Atlantic Coast Conference
 2027,stanford,Stanford,acc,ACC,Stanford Cardinal,24,True,Atlantic Coast Conference
 2027,wake-forest,Wake Forest,acc,ACC,Wake Forest Demon Deacons,154,True,Atlantic Coast Conference
-2027,north-carolina,North Carolina,acc,ACC,North Carolina Tar Heels,153,True,Atlantic Coast Conference
 2027,louisville,Louisville,acc,ACC,Louisville Cardinals,97,True,Atlantic Coast Conference
+2027,north-carolina,North Carolina,acc,ACC,North Carolina Tar Heels,153,True,Atlantic Coast Conference
 2027,georgia-tech,Georgia Tech,acc,ACC,Georgia Tech Yellow Jackets,59,True,Atlantic Coast Conference
 2027,clemson,Clemson,acc,ACC,Clemson Tigers,228,True,Atlantic Coast Conference
 2027,north-florida,North Florida,a-sun,A-Sun,North Florida Ospreys,2454,True,Atlantic Sun Conference
@@ -61,12 +61,12 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,jacksonville,Jacksonville,a-sun,A-Sun,Jacksonville Dolphins,294,True,Atlantic Sun Conference
 2027,stetson,Stetson,a-sun,A-Sun,Stetson Hatters,56,True,Atlantic Sun Conference
 2027,west-florida,West Florida,a-sun,A-Sun,West Florida Argonauts,2697,True,Atlantic Sun Conference
-2027,houston,Houston,big-12,Big 12,Houston Cougars,248,True,Big 12 Conference
 2027,cincinnati,Cincinnati,big-12,Big 12,Cincinnati Bearcats,2132,True,Big 12 Conference
+2027,houston,Houston,big-12,Big 12,Houston Cougars,248,True,Big 12 Conference
 2027,west-virginia,West Virginia,big-12,Big 12,West Virginia Mountaineers,277,True,Big 12 Conference
+2027,arizona,Arizona,big-12,Big 12,Arizona Wildcats,12,True,Big 12 Conference
 2027,kansas,Kansas,big-12,Big 12,Kansas Jayhawks,2305,True,Big 12 Conference
 2027,texas-christian,TCU,big-12,Big 12,TCU Horned Frogs,2628,True,Big 12 Conference
-2027,arizona,Arizona,big-12,Big 12,Arizona Wildcats,12,True,Big 12 Conference
 2027,brigham-young,BYU,big-12,Big 12,BYU Cougars,252,True,Big 12 Conference
 2027,arizona-state,Arizona State,big-12,Big 12,Arizona State Sun Devils,9,True,Big 12 Conference
 2027,iowa-state,Iowa State,big-12,Big 12,Iowa State Cyclones,66,True,Big 12 Conference
