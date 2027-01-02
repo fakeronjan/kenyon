@@ -99,11 +99,11 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,northern-colorado,Northern Colorado,big-sky,Big Sky,Northern Colorado Bears,2458,True,Big Sky Conference
 2027,dixie-state,Utah Tech,big-sky,Big Sky,Utah Tech Trailblazers,3101,True,Big Sky Conference
 2027,montana,Montana,big-sky,Big Sky,Montana Grizzlies,149,True,Big Sky Conference
+2027,longwood,Longwood,big-south,Big South,Longwood Lancers,2344,True,Big South Conference
+2027,presbyterian,Presbyterian,big-south,Big South,Presbyterian Blue Hose,2506,True,Big South Conference
 2027,north-carolina-asheville,UNC Asheville,big-south,Big South,UNC Asheville Bulldogs,2427,True,Big South Conference
 2027,gardner-webb,Gardner-Webb,big-south,Big South,Gardner-Webb Runnin' Bulldogs,2241,True,Big South Conference
 2027,high-point,High Point,big-south,Big South,High Point Panthers,2272,True,Big South Conference
-2027,longwood,Longwood,big-south,Big South,Longwood Lancers,2344,True,Big South Conference
-2027,presbyterian,Presbyterian,big-south,Big South,Presbyterian Blue Hose,2506,True,Big South Conference
 2027,charleston-southern,Charleston Southern,big-south,Big South,Charleston Southern Buccaneers,2127,True,Big South Conference
 2027,radford,Radford,big-south,Big South,Radford Highlanders,2515,True,Big South Conference
 2027,south-carolina-upstate,South Carolina Upstate,big-south,Big South,South Carolina Upstate Spartans,2908,True,Big South Conference
@@ -184,8 +184,8 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,manhattan,Manhattan,maac,MAAC,Manhattan Jaspers,2363,True,Metro Atlantic Athletic Conference
 2027,canisius,Canisius,maac,MAAC,Canisius Golden Griffins,2099,True,Metro Atlantic Athletic Conference
 2027,marist,Marist,maac,MAAC,Marist Red Foxes,2368,True,Metro Atlantic Athletic Conference
-2027,fairfield,Fairfield,maac,MAAC,Fairfield Stags,2217,True,Metro Atlantic Athletic Conference
 2027,rider,Rider,maac,MAAC,Rider Broncs,2520,True,Metro Atlantic Athletic Conference
+2027,fairfield,Fairfield,maac,MAAC,Fairfield Stags,2217,True,Metro Atlantic Athletic Conference
 2027,quinnipiac,Quinnipiac,maac,MAAC,Quinnipiac Bobcats,2514,True,Metro Atlantic Athletic Conference
 2027,iona,Iona,maac,MAAC,Iona Gaels,314,True,Metro Atlantic Athletic Conference
 2027,niagara,Niagara,maac,MAAC,Niagara Purple Eagles,315,True,Metro Atlantic Athletic Conference
@@ -216,13 +216,13 @@ season,slug,school,conf,conf_abbr,display_name,espn_id,d1,conf_name
 2027,maryland-eastern-shore,Maryland Eastern Shore,meac,MEAC,Maryland Eastern Shore Hawks,2379,True,Mid-Eastern Athletic Conference
 2027,evansville,Evansville,mvc,MVC,Evansville Purple Aces,339,True,Missouri Valley Conference
 2027,valparaiso,Valparaiso,mvc,MVC,Valparaiso Beacons,2674,True,Missouri Valley Conference
-2027,belmont,Belmont,mvc,MVC,Belmont Bruins,2057,True,Missouri Valley Conference
 2027,indiana-state,Indiana State,mvc,MVC,Indiana State Sycamores,282,True,Missouri Valley Conference
 2027,bradley,Bradley,mvc,MVC,Bradley Braves,71,True,Missouri Valley Conference
-2027,southern-illinois,Southern Illinois,mvc,MVC,Southern Illinois Salukis,79,True,Missouri Valley Conference
+2027,belmont,Belmont,mvc,MVC,Belmont Bruins,2057,True,Missouri Valley Conference
 2027,illinois-chicago,UIC,mvc,MVC,UIC Flames,82,True,Missouri Valley Conference
-2027,illinois-state,Illinois State,mvc,MVC,Illinois State Redbirds,2287,True,Missouri Valley Conference
 2027,drake,Drake,mvc,MVC,Drake Bulldogs,2181,True,Missouri Valley Conference
+2027,southern-illinois,Southern Illinois,mvc,MVC,Southern Illinois Salukis,79,True,Missouri Valley Conference
+2027,illinois-state,Illinois State,mvc,MVC,Illinois State Redbirds,2287,True,Missouri Valley Conference
 2027,northern-iowa,Northern Iowa,mvc,MVC,Northern Iowa Panthers,2460,True,Missouri Valley Conference
 2027,murray-state,Murray State,mvc,MVC,Murray State Racers,93,True,Missouri Valley Conference
 2027,grand-canyon,Grand Canyon,mwc,MWC,Grand Canyon Lopes,2253,True,Mountain West Conference
